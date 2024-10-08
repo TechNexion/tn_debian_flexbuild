@@ -8,6 +8,8 @@ ifdef CONFIG_PLATFORM_IMX
 
 ifeq ($(CONFIG_SOC_IMX8MP),y)
 	OPTEE_BRD = mx8mpevk
+else ifeq ($(CONFIG_SOC_IMX8MM),y)
+	OPTEE_BRD = mx8mmevk
 else ifeq ($(CONFIG_SOC_IMX91),y)
 	OPTEE_BRD = mx91evk
 else ifeq ($(CONFIG_SOC_IMX93),y)
