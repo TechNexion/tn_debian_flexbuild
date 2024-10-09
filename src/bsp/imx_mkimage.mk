@@ -54,8 +54,8 @@ define build_soc_recipe
 	$(if $(CONFIG_SOC_IMX8MPEVK), cp -f $(UBOOT_OUT_DIR)/dts/upstream/src/arm64/freescale/imx8mp-evk.dtb $(IMX8MDIR)/)
 	$(if $(CONFIG_SOC_IMX8MPFRDM),cp -f $(UBOOT_OUT_DIR)/arch/arm/dts/imx8mp-frdm.dtb $(IMX8MDIR)/imx8mp-evk.dtb)
 	if [ "$(CONFIG_BOARD_TECHNEXION)" = y ]; then
-		dtbs=$$(sed -n 's/^CONFIG_DEFAULT_DEVICE_TREE="\(.*\)"/\1/p' $(UBOOT_OUT_DIR)/.config)
-		[ -n "$$dtbs" ] || { echo "CONFIG_DEFAULT_DEVICE_TREE is empty for $(MACHINE)"; exit 1; }
+		dtbs=$$(sed -n 's/^CONFIG_OF_LIST="\(.*\)"/\1/p' $(UBOOT_OUT_DIR)/.config)
+		[ -n "$$dtbs" ] || { echo "CONFIG_OF_LIST is empty for $(MACHINE)"; exit 1; }
 		dtb_files=""
 		for dtb in $$dtbs; do
 			cp -f $(UBOOT_OUT_DIR)/arch/arm/dts/$$dtb.dtb $(IMX8MDIR)/
