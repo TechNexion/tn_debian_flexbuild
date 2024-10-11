@@ -29,6 +29,10 @@ generate_bootpartition_tarball() {
     cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/{*.dtb,Image*,config-$kernelrelease} "$bootpartdir/"
     cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY/vmlinuz-$kernelrelease" "$bootpartdir/"
 
+    if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
+        cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/*.dtbo "$bootpartdir/"
+    fi
+
     # 4. Install distro boot scripts with platform-specific filtering
     fbprint_n "Installing distro boot script"
     cp -rf "$FBOUTDIR"/boot/${SOCFAMILY}_boot.scr "$bootpartdir/boot.scr"

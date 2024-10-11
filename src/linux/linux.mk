@@ -38,6 +38,9 @@ linux $(KERNEL_IMAGE):
 	krelease=$$(cat "$(KOUTDIR)/include/config/kernel.release" 2>/dev/null)
 	rm -rf $(DESTDIR)/lib/modules/"$$krelease"/build
 	cp -f $(KOUTDIR)/arch/arm64/boot/dts/freescale/$(DTBSTR) $(KTGT_DIR)
+	if [ "$(CONFIG_BOARD_TECHNEXION)" = y ]; then
+		cp -f $(KOUTDIR)/arch/arm64/boot/dts/freescale/overlays/*imx*.dtbo $(KTGT_DIR)
+	fi
 	$(call fbprint_d,"linux $(KERNEL_BRANCH) in $(KTGT_DIR)")
 
 linux-headers $(KHEADER_FILE): $(KERNEL_IMAGE)
