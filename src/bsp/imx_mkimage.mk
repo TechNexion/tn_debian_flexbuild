@@ -47,13 +47,24 @@ define build_soc_recipe
 	cp -f $(UBOOT_OUT_DIR)/spl/u-boot-spl.bin $(UBOOT_OUT_DIR)/u-boot-nodtb.bin $(IMX8MDIR)/
 	cp -f $(UTILSDIR)/firmware_imx/firmware/hdmi/cadence/signed*_imx8m.bin $(IMX8MDIR)/
 	cp -f $(UTILSDIR)/firmware_imx/firmware/ddr/synopsys/*.bin $(IMX8MDIR)/
-	cp -f $(BSPDIR)/atf/build/$(if $(CONFIG_SOC_IMX8MMEVK),imx8mm,imx8mp)/release/bl31.bin $(IMX8MDIR)/
+	cp -f $(BSPDIR)/atf/build/$(if $(CONFIG_SOC_IMX8MM),imx8mm,imx8mp)/release/bl31.bin $(IMX8MDIR)/
 	$(if $(CONFIG_OPTEE),cp -f $(BL32_BIN) $(IMX8MDIR)/tee.bin)
 	@# DTB handling and renaming for FRDM
 	$(if $(CONFIG_SOC_IMX8MMEVK), cp -f $(UBOOT_OUT_DIR)/dts/upstream/src/arm64/freescale/imx8mm-evk.dtb $(IMX8MDIR)/)
 	$(if $(CONFIG_SOC_IMX8MPEVK), cp -f $(UBOOT_OUT_DIR)/dts/upstream/src/arm64/freescale/imx8mp-evk.dtb $(IMX8MDIR)/)
 	$(if $(CONFIG_SOC_IMX8MPFRDM),cp -f $(UBOOT_OUT_DIR)/arch/arm/dts/imx8mp-frdm.dtb $(IMX8MDIR)/imx8mp-evk.dtb)
-	cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=$(if $(CONFIG_SOC_IMX8MMEVK),iMX8MM,iMX8MP) flash_evk $(LOG_MUTE)
+	if [ "$(CONFIG_BOARD_TECHNEXION)" = y ]; then
+		dtbs=$$(sed -n 's/^CONFIG_DEFAULT_DEVICE_TREE="\(.*\)"/\1/p' $(UBOOT_OUT_DIR)/.config)
+		[ -n "$$dtbs" ] || { echo "CONFIG_DEFAULT_DEVICE_TREE is empty for $(MACHINE)"; exit 1; }
+		dtb_files=""
+		for dtb in $$dtbs; do
+			cp -f $(UBOOT_OUT_DIR)/arch/arm/dts/$$dtb.dtb $(IMX8MDIR)/
+			dtb_files="$$dtb_files $$dtb.dtb"
+		done
+		$(MAKE) -C $(IMX_MKIMAGE_DIR) SOC=$(if $(CONFIG_SOC_IMX8MM),iMX8MM,iMX8MP) dtbs="$$dtb_files" flash_evk $(LOG_MUTE)
+	else
+		$(MAKE) -C $(IMX_MKIMAGE_DIR) SOC=$(if $(CONFIG_SOC_IMX8MM),iMX8MM,iMX8MP) flash_evk $(LOG_MUTE)
+	fi
 	cp -f $(IMX8MDIR)/flash.bin $(FBOUTDIR)/images/$(MACHINE)-sd-flash.bin
 endef
 endif

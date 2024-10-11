@@ -17,15 +17,15 @@ endchoice
 # Helper symbols (outside choice block to avoid circular dependency)
 config SOC_IMX8
 	bool
-	default y if SOC_IMX8MPEVK || SOC_IMX8MPFRDM || SOC_IMX8MMEVK || SOC_IMX8QMMEK
+	default y if SOC_IMX8MPEVK || SOC_IMX8MPFRDM || SOC_IMX8MMEVK || SOC_IMX8QMMEK || SOC_IMX8MP_EDM_G
 
 config SOC_IMX8M
 	bool
-	default y if SOC_IMX8MPEVK || SOC_IMX8MPFRDM || SOC_IMX8MMEVK
+	default y if SOC_IMX8MPEVK || SOC_IMX8MPFRDM || SOC_IMX8MMEVK || SOC_IMX8MP_EDM_G
 
 config SOC_IMX8MP
 	bool
-	default y if SOC_IMX8MPEVK || SOC_IMX8MPFRDM
+	default y if SOC_IMX8MPEVK || SOC_IMX8MPFRDM || SOC_IMX8MP_EDM_G
 
 config SOC_IMX8QM
 	bool
@@ -67,8 +67,13 @@ config PLATFORM_LS
     bool
     default y if SOC_LS1028ARDB || SOC_LS104 || SOC_LX2160ARDB
 
+config BOARD_TECHNEXION
+	bool
+	default y if SOC_IMX8MP_EDM_G
+
 config MACHINE_NAME
     string
+    default "imx8mp-edm-g" if SOC_IMX8MP_EDM_G
     default "imx8mpevk" if SOC_IMX8MPEVK
     default "imx8mpfrdm" if SOC_IMX8MPFRDM
     default "imx8mmevk" if SOC_IMX8MMEVK
@@ -161,6 +166,7 @@ config LINUX_EXTRA_CONFIG
 
 config CUSTOM_SDK_CONFIG
 	string "Custom SDK configuration file"
+	default "technexion.yml" if BOARD_TECHNEXION
 	help
 	  Specify a custom SDK configuration file to replace the default.
 	  The configuration file(s) must be located in configs/ directory.

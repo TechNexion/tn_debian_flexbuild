@@ -85,3 +85,8 @@ config SOC_LX2160ARDB
 	help
 	  lx2160ardb sixteen core processor board
 
+
+# TechNexion boards
+
+config SOC_IMX8MP_EDM_G
+	bool "TechNexion imx8mp-edm-g"

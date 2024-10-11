@@ -65,6 +65,8 @@ LS_MACHINES = [
 ]
 
 IMX_MACHINES = [
+    "imx8mp-edm-g",
+
     "imx8mmevk", "imx8mpevk", "imx8mpfrdm", "imx8qmmek",
     "imx91evk", "imx91frdm", "imx91sfrdm",
     "imx93evk", "imx93frdm",

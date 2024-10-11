@@ -38,7 +38,14 @@ generate_linux_itb() {
 
 build_bootscr() {
     CONF_FILE="${FBDIR}/configs/board/${SOCFAMILY}_boot.txt"
+    if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
+        source "${FBDIR}/configs/board/${MACHINE}.conf"
+        mkdir -p "${FBOUTDIR}/boot"
+        CONF_FILE="${FBOUTDIR}/boot/${MACHINE}_boot.txt"
+        printf '%s\n' "$distroboot" > "$CONF_FILE"
+    fi
     OUT_PATH="${FBOUTDIR}/boot/${SOCFAMILY}_boot.scr"
+    [ "$CONFIG_BOARD_TECHNEXION" != y ] || OUT_PATH="${FBOUTDIR}/boot/${MACHINE}_boot.scr"
 
     if [ ! -f "$CONF_FILE" ]; then
         echo "Error: Configuration file not found at $CONF_FILE"
