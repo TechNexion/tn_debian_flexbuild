@@ -26,6 +26,9 @@ LINUX_MODULES-$(CONFIG_ISP_VVCAM_MODULE)  += isp_vvcam_module
 LINUX_MODULES-$(CONFIG_NXP_WLAN_BT)       += nxp_wlan_bt
 LINUX_MODULES-$(CONFIG_MDIO_PROXY_MODULE) += mdio_proxy_module
 
+LINUX_MODULES += tn_qca9377
+LINUX_MODULES-$(CONFIG_TN_QCA9377) += tn_qca9377
+
 $(foreach m,$(LINUX_MODULES-y), \
     $(eval include $(FBDIR)/src/linux/$(m).mk))
 

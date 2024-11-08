@@ -43,3 +43,8 @@ config MDIO_PROXY_MODULE
 	  platforms. Provides interface for managing Ethernet PHYs.
 
 endif # LINUX_KMOD
+
+config TN_QCA9377
+	bool "tn_qca9377"
+	default y
+	depends on BOARD_TECHNEXION

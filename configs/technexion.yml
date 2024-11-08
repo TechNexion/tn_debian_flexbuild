@@ -551,3 +551,7 @@ repo:
     url: https://github.com/nxp-imx-support/imx-camera-rotation.git
     ver: e8d7f8b
 
+
+  tn_qca9377:
+    url: https://github.com/TechNexion/qcacld-2.0.git
+    commit: df70dfb7b50a496aa0a34cc2981002694adbc841
