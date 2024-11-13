@@ -52,6 +52,10 @@ APPS_NET-$(CONFIG_NET_SPC) += spc
 APPS_NET-$(CONFIG_NET_TSNTOOL) += tsntool
 APPS_NET-$(CONFIG_NET_VPP) += vpp
 
+APPS_NET-$(CONFIG_NET_TN_BLUEZ) += tn_bluez
+
+NET_MODULES += tn_bluez
+
 # Create alias for backward compatibility
 APPS_NET := $(APPS_NET-y)
 

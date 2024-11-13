@@ -125,3 +125,8 @@ config NET_TSNTOOL
 
 
 endif # APP_NETWORKING
+
+config NET_TN_BLUEZ
+	bool "tn_bluez"
+	default y
+	depends on APP_NETWORKING && BOARD_TECHNEXION
