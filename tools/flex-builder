@@ -281,7 +281,10 @@ generate_wic_img() {
 	local kernelver
     kernelver=$(sed -n 's/^VERSION = //p;s/^PATCHLEVEL = //p;s/^SUBLEVEL = //p' "$kernel_mk" | tr '\n' '.' | sed 's/\.$//')
     local bootimg=boot_${SOCFAMILY}_arm64_lts_${kernelver}.tar.zst
-    local rootfsimg=rootfs_${DISTRIB_VERSION}_debian_${MACHINE}.tar.zst
+    if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
+        bootimg=boot_${SOCFAMILY}_arm64_${MACHINE}_lts_${kernelver}.tar.zst
+    fi
+    local rootfsimg=${RFSDIR##*/}.tar.zst
 
     # Determine firmware image name
     local firmware

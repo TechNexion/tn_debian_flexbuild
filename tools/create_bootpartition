@@ -12,6 +12,10 @@ generate_bootpartition_tarball() {
     local bootpartdir="$FBOUTDIR/images/$bootpartname"
     local rootfs_cpio="$FBOUTDIR/images/rootfs_${DISTRIB_VERSION}_poky_tiny_arm64.cpio.gz"
     
+    if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
+        bootpartname="${bootpartname}_${MACHINE}"
+        bootpartdir="$FBOUTDIR/images/$bootpartname"
+    fi
     mkdir -p "$bootpartdir"
 
     # 2. Copy RootFS if exists
@@ -26,16 +30,22 @@ generate_bootpartition_tarball() {
     kernelrelease=$(cat "$KERNEL_OUTPUT_PATH/$KERNEL_BRANCH/include/config/kernel.release" 2>/dev/null)
     
     # Batch copy kernel artifacts using brace expansion
-    cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/{*.dtb,Image*,config-$kernelrelease} "$bootpartdir/"
-    cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY/vmlinuz-$kernelrelease" "$bootpartdir/"
-
+    cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/{Image*,config-$kernelrelease} "$bootpartdir/"
     if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
-        cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/*.dtbo "$bootpartdir/"
+        cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/"${MACHINE}"*.dtb* "$bootpartdir/"
+    else
+        cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/*.dtb "$bootpartdir/"
     fi
+    cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY/vmlinuz-$kernelrelease" "$bootpartdir/"
 
     # 4. Install distro boot scripts with platform-specific filtering
     fbprint_n "Installing distro boot script"
-    cp -rf "$FBOUTDIR"/boot/${SOCFAMILY}_boot.scr "$bootpartdir/boot.scr"
+    if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
+        cp -f "$FBOUTDIR/boot/${MACHINE}_boot.scr" "$bootpartdir/${MACHINE}_boot.scr"
+        ln -sf "${MACHINE}_boot.scr" "$bootpartdir/boot.scr"
+    else
+        cp -f "$FBOUTDIR/boot/${SOCFAMILY}_boot.scr" "$bootpartdir/boot.scr"
+    fi
 
     # 5. Handle secure boot headers for Layerscape
     if [ "$CONFIG_PLATFORM_LS" = "y" ] && [ "${CONFIG_SECURE_BOOT}" = "y" ]; then
