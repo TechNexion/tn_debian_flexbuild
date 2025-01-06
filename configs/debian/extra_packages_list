@@ -67,3 +67,6 @@ gnome_pkgs=(
     gnome-sound-recorder rhythmbox libopencv-dev
 )
 
+tn_pkgs=(
+    pkexec vizionsdk vizionviewer
+)

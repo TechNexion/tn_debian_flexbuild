@@ -108,12 +108,29 @@ build_distro_rfs_debian() {
 		/bin/bash $RFSCMD "$NEWRFSDIR" "${PKGS[@]}"
 	fi
 
-    if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
-        mkdir -p "$NEWRFSDIR/etc/profile.d"
+    if [ "$CONFIG_BOARD_TECHNEXION" = y ] && [ "$RFS_BASE" != y ]; then
+        mkdir -p "$NEWRFSDIR/etc/profile.d" "$NEWRFSDIR/etc/apt/keyrings"
         printf '%s\n' 'export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/games:/usr/games' > "$NEWRFSDIR/etc/profile.d/technexion-path.sh"
+        keyfile=$(mktemp)
+        if ! wget -qO "$keyfile" https://download.technexion.com/apt/technexion.asc; then
+            rm -f "$keyfile"
+            return 1
+        fi
+        gpg --batch --yes --dearmor -o "$NEWRFSDIR/etc/apt/keyrings/packages.technexion.gpg" "$keyfile"
+        rm -f "$keyfile"
+        chmod 644 "$NEWRFSDIR/etc/apt/keyrings/packages.technexion.gpg"
+        for repo in vizionsdk vizionviewer; do
+            echo "deb [arch=arm64 signed-by=/etc/apt/keyrings/packages.technexion.gpg] https://download.technexion.com/apt/$repo/ stable main"
+        done > "$NEWRFSDIR/etc/apt/sources.list.d/vizionsdk.list"
+        rfs_mount "$NEWRFSDIR"
+        if ! chroot "$NEWRFSDIR" apt-get update || ! chroot "$NEWRFSDIR" apt-get install -y "${tn_pkgs[@]}"; then
+            rfs_umount "$NEWRFSDIR"
+            return 1
+        fi
+        rfs_umount "$NEWRFSDIR"
     fi
 
-    /bin/bash $FBDIR/configs/debian/debian_post_config.sh "$NEWRFSDIR"
+    /bin/bash "$FBDIR/configs/debian/debian_post_config.sh" "$NEWRFSDIR"
 
     if [ "$RFS_BASE" != "y" ]; then
         ln -sf /lib/systemd/system/platcfg.service "$NEWRFSDIR"/etc/systemd/system/multi-user.target.wants/platcfg.service
