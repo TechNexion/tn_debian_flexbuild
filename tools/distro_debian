@@ -108,6 +108,11 @@ build_distro_rfs_debian() {
 		/bin/bash $RFSCMD "$NEWRFSDIR" "${PKGS[@]}"
 	fi
 
+    if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
+        mkdir -p "$NEWRFSDIR/etc/profile.d"
+        printf '%s\n' 'export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/games:/usr/games' > "$NEWRFSDIR/etc/profile.d/technexion-path.sh"
+    fi
+
     /bin/bash $FBDIR/configs/debian/debian_post_config.sh "$NEWRFSDIR"
 
     if [ "$RFS_BASE" != "y" ]; then
