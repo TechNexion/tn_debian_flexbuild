@@ -35,6 +35,7 @@ ls_pkgs=(
     libjpeg62-turbo-dev libjsoncpp-dev dbus-user-session hostapd
     libtraceevent-dev libtracefs-dev libslang2-dev libperl-dev binutils-dev
     libelf-dev libdw-dev libunwind-dev
+    gpiod picocom minicom evtest git iperf3 udhcpc bc can-utils
 )
 
 
