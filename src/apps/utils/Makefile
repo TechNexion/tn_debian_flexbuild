@@ -33,6 +33,10 @@ APPS_UTILS-$(CONFIG_UTILS_MCORE_DEMO) += mcore_demo
 APPS_UTILS-$(CONFIG_UTILS_WIRELESS_REGDB) += wireless_regdb
 APPS_UTILS-$(CONFIG_UTILS_PERF) += perf
 
+APPS_UTILS-$(CONFIG_UTILS_TN_BSP_SERVICES) += tn_bsp_services
+
+UTILS_MODULES += tn_bsp_services
+
 # Create alias for backward compatibility
 APPS_UTILS := $(APPS_UTILS-y)
 

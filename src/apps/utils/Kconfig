@@ -60,3 +60,8 @@ config UTILS_PERF
       This enables the 'perf' user-space tool for performance analysis.
 
 endif # APP_UTILS
+
+config UTILS_TN_BSP_SERVICES
+	bool "tn_bsp_services"
+	default y
+	depends on APP_UTILS && BOARD_TECHNEXION
