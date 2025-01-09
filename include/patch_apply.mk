@@ -16,6 +16,9 @@ endef
 define _patch_apply
 	targetdir=$(PKGDIR)/$(2)/$(1) && \
 	patchdir=$(FBDIR)/patch/$(1) && \
+	if [ "$(CONFIG_BOARD_TECHNEXION)" = y ] && [ -d $(FBDIR)/patch/technexion/$(1) ]; then \
+		patchdir=$(FBDIR)/patch/technexion/$(1); \
+	fi && \
 	patchpattern=$(or $(3),*.patch) && \
 	\
 	if [ -d $$patchdir ] && [ ! -f $$targetdir/.patchdone  ]; then \
