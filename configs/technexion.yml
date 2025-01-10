@@ -11,7 +11,8 @@ repo:
     url:  https://github.com/nxp-imx/imx-atf.git
 
   uboot:
-    url:  https://github.com/nxp-imx/uboot-imx.git
+    tag: tn-scarthgap_6.6.52_2.2.0_20241230
+    url: https://github.com/TechNexion/u-boot-tn-imx.git
 
   rcw:
     url:  https://github.com/nxp-qoriq/rcw.git
@@ -69,6 +70,7 @@ repo:
     # /lib/firmware for ddr,hdmi,dp,vpu,easrc,epdc,xcvr,xuvi
 
   imx_firmware:
+    tag: lf-6.6.52-2.2.0
     url:  https://github.com/NXP/imx-firmware.git
     # firmware for wifi/bt
 
@@ -110,7 +112,8 @@ repo:
 # kernel and modules git repositories
 # --------------------------------------------------------------------------------------
   linux:
-    url:  https://github.com/nxp-imx/linux-imx.git
+    tag: tn-scarthgap_6.6.52_2.2.0_20241230
+    url: https://github.com/TechNexion/linux-tn-imx.git
 
   cryptodev_linux:
     url:  https://github.com/cryptodev-linux/cryptodev-linux.git
