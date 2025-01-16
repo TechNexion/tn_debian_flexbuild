@@ -58,7 +58,7 @@ endif
 
 ifeq ($(CONFIG_PLATFORM_IMX),y)
 SOCFAMILY := IMX
-KERNEL_CFG := imx_v8_defconfig
+KERNEL_CFG := imx_v8_defconfig $(if $(filter y,$(CONFIG_BOARD_TECHNEXION)),tn_imx_v8_defconfig)
 else
 SOCFAMILY := LS
 KERNEL_CFG := defconfig lsdk.config
@@ -94,7 +94,7 @@ export LD_LIBRARY_PATH := $(DESTDIR)/usr/lib:$(RFSDIR)/usr/lib:$(RFSDIR)/usr/lib
 export PKG_CONFIG_PATH := $(DESTDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/lib/aarch64-linux-gnu/pkgconfig:$(RFSDIR)/usr/share/pkgconfig
 export KERNEL_BRANCH := $(DEFAULT_REPO_TAG)
 export FRAGMENT_CFG =
-export CFGLISTYML := sdk.yml
+export CFGLISTYML := $(or $(subst ",,$(CONFIG_CUSTOM_SDK_CONFIG)),sdk.yml)
 export SHFLAGS = -c
 export GIT_SSL_NO_VERIFY=1
 export LOG_MUTE
