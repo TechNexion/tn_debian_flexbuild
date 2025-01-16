@@ -66,3 +66,9 @@ Please refer to [NXP Debian Linux SDK Distribution](https://www.nxp.com/nxpdebia
 
 The detailed user guide is available at [Debian Linux SDK User's Guide](https://www.nxp.com/docs/en/user-guide/UG10155.pdf).
 
+
+## TechNexion platforms
+
+imx8mm-edm-g, imx8mp-edm-g, imx93-axon
+
+Select a board with `make <machine>_defconfig` inside the build container.
