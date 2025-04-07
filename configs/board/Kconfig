@@ -91,6 +91,9 @@ config SOC_LX2160ARDB
 config SOC_IMX8MM_EDM_G
 	bool "TechNexion imx8mm-edm-g"
 
+config SOC_IMX8MP_AXON
+	bool "TechNexion imx8mp-axon"
+
 config SOC_IMX8MP_EDM_G
 	bool "TechNexion imx8mp-edm-g"
 
