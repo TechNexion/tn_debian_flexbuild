@@ -102,3 +102,6 @@ config SOC_IMX8MP_EDM_G
 
 config SOC_IMX93_AXON
 	bool "TechNexion imx93-axon"
+
+config SOC_IMX93_EDM
+	bool "TechNexion imx93-edm"
