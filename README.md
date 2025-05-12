@@ -69,6 +69,6 @@ The detailed user guide is available at [Debian Linux SDK User's Guide](https://
 
 ## TechNexion platforms
 
-imx8mm-edm-g, imx8mp-edm-g, imx93-axon
+imx8mm-edm-g, imx8mm-pico, imx8mp-axon, imx8mp-edm-g, imx93-axon, imx93-edm
 
 Select a board with `make <machine>_defconfig` inside the build container.
