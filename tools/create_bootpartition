@@ -33,6 +33,7 @@ generate_bootpartition_tarball() {
     cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/{Image*,config-$kernelrelease} "$bootpartdir/"
     if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
         cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/"${MACHINE}"*.dtb* "$bootpartdir/"
+        cp -f "$FBDIR/src/bsp/splash.bmp" "$bootpartdir/"
     else
         cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/*.dtb "$bootpartdir/"
     fi
