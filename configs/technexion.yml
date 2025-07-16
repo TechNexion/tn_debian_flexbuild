@@ -11,7 +11,7 @@ repo:
     url:  https://github.com/nxp-imx/imx-atf.git
 
   uboot:
-    tag: tn-scarthgap_6.6.52_2.2.0_20250512
+    commit: efad3c78d4f04ac09039ec69b5e582b321ed5e74
     url: https://github.com/TechNexion/u-boot-tn-imx.git
 
   rcw:
@@ -112,7 +112,7 @@ repo:
 # kernel and modules git repositories
 # --------------------------------------------------------------------------------------
   linux:
-    tag: tn-scarthgap_6.6.52_2.2.0_20250512
+    commit: c0b953fcc6d283a312f5f55e456360fcd078b6cc
     url: https://github.com/TechNexion/linux-tn-imx.git
 
   cryptodev_linux:
