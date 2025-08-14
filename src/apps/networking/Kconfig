@@ -130,3 +130,8 @@ config NET_TN_BLUEZ
 	bool "tn_bluez"
 	default y
 	depends on APP_NETWORKING && BOARD_TECHNEXION
+
+config NET_TN_NXP_WLAN_BT
+	bool "tn_nxp_wlan_bt"
+	default y
+	depends on APP_NETWORKING && BOARD_TECHNEXION

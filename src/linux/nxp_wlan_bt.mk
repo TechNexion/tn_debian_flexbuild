@@ -18,7 +18,4 @@ nxp_wlan_bt: $(KERNEL_IMAGE)
 	$(MAKE) build KERNELDIR=$(KERNEL_PATH) O=$(KOUTDIR) -C $(PKGDIR)/linux/nxp_wlan_bt \
 		BINDIR=$(DESTDIR)/lib/modules/"$$krelease"/updates $(LOG_MUTE)
 	rm -f $(DESTDIR)/lib/modules/"$$krelease"/updates/README
-	 mkdir -p $(DESTDIR)/lib/modprobe.d $(DESTDIR)/lib/modules-load.d
-	 echo "options moal mod_para=nxp/wifi_mod_para.conf" > $(DESTDIR)/lib/modprobe.d/moal.conf
-	 echo moal > $(DESTDIR)/lib/modules-load.d/moal.conf
 	$(call fbprint_d,"nxp_wlan_bt")

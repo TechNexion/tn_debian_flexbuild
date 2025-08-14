@@ -53,8 +53,9 @@ APPS_NET-$(CONFIG_NET_TSNTOOL) += tsntool
 APPS_NET-$(CONFIG_NET_VPP) += vpp
 
 APPS_NET-$(CONFIG_NET_TN_BLUEZ) += tn_bluez
+APPS_NET-$(CONFIG_NET_TN_NXP_WLAN_BT) += tn_nxp_wlan_bt
 
-NET_MODULES += tn_bluez
+NET_MODULES += tn_bluez tn_nxp_wlan_bt
 
 # Create alias for backward compatibility
 APPS_NET := $(APPS_NET-y)
