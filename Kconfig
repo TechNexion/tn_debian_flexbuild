@@ -37,7 +37,7 @@ config SOC_IMX8MM
 
 config SOC_IMX91
 	bool
-	default y if SOC_IMX91SFRDM || SOC_IMX91FRDM || SOC_IMX91EVK
+	default y if SOC_IMX91SFRDM || SOC_IMX91FRDM || SOC_IMX91EVK || SOC_IMX91_AXON
 
 config SOC_IMX93
 	bool
@@ -69,7 +69,7 @@ config PLATFORM_LS
 
 config BOARD_TECHNEXION
 	bool
-	default y if SOC_IMX8MM_EDM_G || SOC_IMX8MM_PICO || SOC_IMX8MP_AXON || SOC_IMX8MP_EDM_G || SOC_IMX93_AXON || SOC_IMX93_EDM
+	default y if SOC_IMX8MM_EDM_G || SOC_IMX8MM_PICO || SOC_IMX8MP_AXON || SOC_IMX8MP_EDM_G || SOC_IMX91_AXON || SOC_IMX93_AXON || SOC_IMX93_EDM
 
 config MACHINE_NAME
     string
@@ -77,6 +77,7 @@ config MACHINE_NAME
     default "imx8mm-pico" if SOC_IMX8MM_PICO
     default "imx8mp-axon" if SOC_IMX8MP_AXON
     default "imx8mp-edm-g" if SOC_IMX8MP_EDM_G
+    default "imx91-axon" if SOC_IMX91_AXON
     default "imx93-axon" if SOC_IMX93_AXON
     default "imx93-edm" if SOC_IMX93_EDM
     default "imx8mpevk" if SOC_IMX8MPEVK
