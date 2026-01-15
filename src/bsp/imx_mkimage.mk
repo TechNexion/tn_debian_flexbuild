@@ -136,9 +136,9 @@ define build_soc_recipe
 		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES LPDDR_TYPE=lpddr4x flash_all $(LOG_MUTE); \
 	)
 	$(if $(CONFIG_SOC_IMX95_19X19), \
-		cp -f $(BSPDIR)/imx_oei/build/mx95lp5/ddr/oei-m33-ddr.bin $(IMX95DIR)/; \
+		cp -f $(BSPDIR)/imx_oei/build/$(if $(CONFIG_SOC_IMX95_EDM),edm-imx95,mx95lp5)/ddr/oei-m33-ddr.bin $(IMX95DIR)/; \
 		cp -f $(UTILSDIR)/mcore_demo/imx95-m7-demo/imx95-19x19-evk_m7_TCM_power_mode_switch.bin $(IMX95DIR)/m7_image.bin; \
-		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES flash_all $(LOG_MUTE); \
+		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES LPDDR_TYPE=lpddr5 $(if $(CONFIG_SOC_IMX95_EDM),flash_a55,flash_all) $(LOG_MUTE); \
 	)
 	cp -f $(IMX95DIR)/flash.bin $(FBOUTDIR)/images/$(MACHINE)-sd-flash.bin
 endef
