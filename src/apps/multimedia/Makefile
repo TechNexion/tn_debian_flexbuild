@@ -73,6 +73,10 @@ APPS_MM-$(CONFIG_MM_LIBCAMERA) += libcamera
 APPS_MM-$(CONFIG_MM_NEO_IPA_UGUZZI) += neo_ipa_uguzzi
 APPS_MM-$(CONFIG_MM_SOF_ZEPHYR) += sof_zephyr
 
+APPS_MM-$(CONFIG_MM_TN_SND) += tn_snd
+
+MM_MODULES += tn_snd
+
 # Create alias for backward compatibility
 APPS_MM := $(APPS_MM-y)
 
