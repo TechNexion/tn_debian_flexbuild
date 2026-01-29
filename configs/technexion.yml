@@ -295,11 +295,11 @@ repo:
     url:  https://github.com/nxp-imx/g2d-samples.git
 
   cogl:
-    url:  https://gitlab.gnome.org/Archive/cogl.git
+    url: https://gitlab.gnome.org/Archive/cogl.git
     tag:  1.22.8
 
   clutter_gst:
-    url:  https://gitlab.gnome.org/Archive/clutter-gst.git
+    url: https://gitlab.gnome.org/Archive/clutter-gst.git
     tag:  3.0.27
 
   vulkan_headers:
