@@ -207,6 +207,11 @@ config MM_SOF_ZEPHYR
 
 endif # APP_MULTIMEDIA && PLATFORM_IMX
 
+config MM_TN_MEDIA
+	bool "tn_media"
+	default y
+	depends on APP_MULTIMEDIA && BOARD_TECHNEXION && SOC_IMX8MM
+
 config MM_TN_SND
 	bool "tn_snd"
 	default y
