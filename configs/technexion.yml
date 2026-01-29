@@ -70,6 +70,7 @@ repo:
     # /lib/firmware for ddr,hdmi,dp,vpu,easrc,epdc,xcvr,xuvi
 
   imx_firmware:
+    tag: lf-6.12.49_2.2.0
     url:  https://github.com/NXP/imx-firmware.git
     # firmware for wifi/bt
 
