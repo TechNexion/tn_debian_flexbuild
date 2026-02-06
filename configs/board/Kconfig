@@ -106,6 +106,9 @@ config SOC_IMX91_AXON
 config SOC_IMX91_EDM
 	bool "TechNexion imx91-edm"
 
+config SOC_IMX91_PICO
+	bool "TechNexion imx91-pico"
+
 config SOC_IMX93_AXON
 	bool "TechNexion imx93-axon"
 

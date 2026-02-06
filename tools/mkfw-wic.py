@@ -71,6 +71,7 @@ IMX_MACHINES = [
     "imx8mp-edm-g",
     "imx91-axon",
     "imx91-edm",
+    "imx91-pico",
     "imx93-axon",
     "imx93-edm",
     "imx93-pico",
