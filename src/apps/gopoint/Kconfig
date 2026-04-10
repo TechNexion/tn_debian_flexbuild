@@ -121,3 +121,13 @@ config GP_NXP_AFE
 #	  Media assets for NXP Demo Experience
 
 endif # APP_GOPOINT && PLATFORM_IMX
+
+config GP_NXP_DEMO_EXPERIENCE_ASSETS
+	bool "TechNexion GoPoint voice models"
+	default y
+	depends on BOARD_TECHNEXION && APP_GOPOINT && PLATFORM_IMX
+
+config GP_IMX_VOICEUI
+	bool "TechNexion GoPoint Voice UI"
+	default y
+	depends on BOARD_TECHNEXION && APP_GOPOINT && GP_NXP_AFE && GP_NXP_DEMO_EXPERIENCE_ASSETS
