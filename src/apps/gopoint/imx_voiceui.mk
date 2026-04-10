@@ -16,8 +16,7 @@ else
 	VOICEUI_ARCH = CortexA55
 endif
 
-imx_voiceui:
-#imx_voiceui: nxp_afe nxp_demo_experience_assets
+imx_voiceui: nxp_afe nxp_demo_experience_assets
 	@$(call download_repo,imx_voiceui,apps/gopoint)
 	 $(call patch_apply,imx_voiceui,apps/gopoint)
 	 $(call fbprint_b,"imx_voiceui")
@@ -27,10 +26,10 @@ imx_voiceui:
 	 install -d $(DESTDIR)/usr/lib/nxp-afe
 	 install -d $(DESTDIR)/unit_tests/nxp-afe
 	 $(MAKE) clean
-	 exit 1
 	 $(MAKE) all enable-armv8=1 bindir=$(DESTDIR)/unit_tests/ libdir=$(DESTDIR)/usr/lib \
 		BUILD_ARCH=$(VOICEUI_ARCH) $(LOG_MUTE)
 	 install -m 0644 release/libvoiceseekerlight.so.2.0 $(DESTDIR)/usr/lib/nxp-afe/
+	 ln -sf libvoiceseekerlight.so.2.0 $(DESTDIR)/usr/lib/nxp-afe/libvoiceseekerlight.so
 	 install -m 0755 release/voice_ui_app    $(DESTDIR)/unit_tests/nxp-afe/
 	 install -m 0644 release/Config.ini    $(DESTDIR)/unit_tests/nxp-afe
 # The following is for imx-voice-example
@@ -46,7 +45,6 @@ imx_voiceui:
 		BUILD_ARCH=$(VOICEUI_ARCH) $(LOG_MUTE)
 	 install -d $(DESTDIR)/$(GPNT_APPS_FOLDER)/bin
 	 install -m 0755 release/voice_ui_app $(DESTDIR)/$(GPNT_APPS_FOLDER)/bin/
-	 exit 1
 # The following is for smart-kitchen &&\
 	 cp -f $(GPDIR)/nxp_demo_experience_assets/build/demo-experience-smart-kitchen/VIT_Model_en.h \
 		vit/platforms/iMX8M_CortexA53/lib/VIT_Model_en.h
