@@ -48,6 +48,7 @@ libcamera: libdrm gstreamer gst_plugins_base $(DEP_LIBCAM)
 		--prefix=/usr --buildtype=release \
 		--cross-file=meson.cross \
 		--native-file=meson.native \
+		--wrap-mode=forcefallback \
 		-Dpipelines=imx8-isi,mali-c55,simple,uvcvideo,nxp/neo \
 		-Dv4l2=enabled \
 		-Dcam=enabled \
