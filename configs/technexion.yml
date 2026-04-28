@@ -11,7 +11,7 @@ repo:
     url:  https://github.com/nxp-imx/imx-atf.git
 
   uboot:
-    commit: d0e38b5
+    commit: a2a7c33
     url: https://github.com/TechNexion/u-boot-tn-imx.git
 
   rcw:
@@ -114,7 +114,7 @@ repo:
 # kernel and modules git repositories
 # --------------------------------------------------------------------------------------
   linux:
-    commit: 34fd7ae
+    commit: 6354a2f
     url: https://github.com/TechNexion/linux-tn-imx.git
 
   cryptodev_linux:
