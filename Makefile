@@ -77,11 +77,11 @@ export SOCFAMILY DESTARCH DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
 export ARCH := arm64
 export CROSS_COMPILE := aarch64-linux-gnu-
 export DISTROTYPE := debian
-export DISTROVARIANT := server
+export DISTROVARIANT ?= server
 export FBOUTDIR := $(FBDIR)/build_$(DISTRIB_VERSION)
 export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
 export DESTDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
-export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(MACHINE)
+export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(if $(filter container,$(DISTROVARIANT)),container_)$(MACHINE)
 export MAKE := make
 export MAKEFLAGS += -j$(JOBS) --no-print-directory
 export KERNEL_PATH := $(PKGDIR)/linux/linux
@@ -136,6 +136,7 @@ all:
 	$(MAKE) boot
 	$(MAKE) merge-apps
 	$(MAKE) packrfs
+	$(if $(filter y,$(CONFIG_ROOTFS_CONTAINER)),$(MAKE) container,true)
 	end_time=$$(date +%s)
 	duration=$$((end_time - start_time))
 	echo -e "$(GREEN)Build complete!$(NC)"

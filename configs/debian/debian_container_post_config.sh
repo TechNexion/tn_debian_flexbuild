@@ -79,7 +79,6 @@ COGL_DRIVER=gles2
 CLUTTER_DRIVER=gles2
 QT_QPA_PLATFORM=wayland
 GDK_GL=gles
-QT_QUICK_BACKEND=software
 EOT
 
 grep -q 'WAYLAND_DISPLAY' /root/.bashrc || \
@@ -95,7 +94,7 @@ printf "Build: $(date --rfc-3339 seconds)\n" >> /etc/buildinfo
 EOF
 
 printf "%s %s (optimized with NXP-specific hardware acceleration)\n" \
-  "${DISTRIB_NAME:-Debian}" "${DISTRIB_VERSION:-lsdk2512}" >> "$ROOTDIR"/etc/issue
+  "${DISTRIB_NAME:-Debian}" "${DISTRIB_VERSION:-lsdk2606}" >> "$ROOTDIR"/etc/issue
 # ---- Board-specific customization on host ----
 # echo "[POST_ROOTFS] Board-specific configuration"
 

@@ -46,6 +46,10 @@ build_distro_rfs_debian() {
         PKGS=''
         NEWRFSDIR=$FBOUTDIR/rfs/rootfs_${DISTRIB_VERSION}_debian_base_arm64
         RFSCMD=$FBDIR/configs/debian/debian_base_arm64.sh
+    elif [ "$DISTROVARIANT" = container ]; then
+        PKGS=()
+        NEWRFSDIR=$RFSDIR
+        RFSCMD=$FBDIR/configs/debian/debian_container_arm64.sh
     else
         if [[ "$CONFIG_SOC_IMX8" == "y" || "$CONFIG_SOC_IMX95" == "y" ]]; then
             PKGS=("${ls_pkgs[@]}" "${imx_pkgs[@]}" "${gnome_pkgs[@]}")
@@ -130,9 +134,13 @@ build_distro_rfs_debian() {
         rfs_umount "$NEWRFSDIR"
     fi
 
-    /bin/bash "$FBDIR/configs/debian/debian_post_config.sh" "$NEWRFSDIR"
+    if [ "$DISTROVARIANT" = container ] && [ "$RFS_BASE" != y ]; then
+        /bin/bash "$FBDIR/configs/debian/debian_container_post_config.sh" "$NEWRFSDIR"
+    else
+        /bin/bash "$FBDIR/configs/debian/debian_post_config.sh" "$NEWRFSDIR"
+    fi
 
-    if [ "$RFS_BASE" != "y" ]; then
+    if [ "$RFS_BASE" != "y" ] && [ "$DISTROVARIANT" != container ]; then
         ln -sf /lib/systemd/system/platcfg.service "$NEWRFSDIR"/etc/systemd/system/multi-user.target.wants/platcfg.service
     fi
 

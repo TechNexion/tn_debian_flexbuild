@@ -50,3 +50,11 @@ rfs $(RFS_FILE):
 
 wic:
 	@$(BLD) wic
+
+# Reuse the server-built applications in a minimal runtime rootfs.
+.PHONY: container
+container:
+	@[ "$(CONFIG_BOARD_TECHNEXION)" = y ] || { echo "Select a TechNexion board before building a container rootfs"; exit 1; }
+	$(MAKE) rfs DISTROVARIANT=container
+	$(MAKE) merge-apps DISTROVARIANT=container
+	$(MAKE) packrfs DISTROVARIANT=container
