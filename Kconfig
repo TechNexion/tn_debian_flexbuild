@@ -191,6 +191,11 @@ config FUSE_PROVISIONING
 	  information can be programmed into fuse memory via Security Fuse Processor (SFP)
 	  designed to run secure code alongside a normal operating system
 
+config ROOTFS_CONTAINER
+	bool "Build a minimal TechNexion container rootfs"
+	depends on BOARD_TECHNEXION
+	default n
+
 endmenu # Build Configuration
 
 
