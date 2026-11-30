@@ -114,7 +114,7 @@ repo:
 # kernel and modules git repositories
 # --------------------------------------------------------------------------------------
   linux:
-    commit: fedb86a
+    commit: 3cc4c1c7c920e
     url: https://github.com/TechNexion/linux-tn-imx.git
 
   cryptodev_linux:
