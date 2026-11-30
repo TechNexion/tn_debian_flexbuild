@@ -21,6 +21,10 @@ target storage devices (SD/eMMC card or USB/SATA disk) on NXP boards or host mac
 imx8mmevk, imx8mpevk, imx8mpfrdm, imx8qmmek, imx91evk, imx91frdm, imx91sfrdm, imx93evk,
 imx93frdm, imx95-15x15-frdm, imx95-15x15-evk, imx95-19x19-frdm-pro, imx95-19x19-evk
 
+- __TechNexion platform__:
+imx8mm-edm-g, imx8mm-pico, imx8mp-edm-g, imx8mp-axon, imx91-edm, imx91-axon,
+imx91-pico, imx93-edm, imx93-axon, imx93-pico, imx95-edm
+
 - __Layerscape platform__:  
 ls1028ardb, ls1043ardb, ls1046ardb, lx2160ardb
 
@@ -67,8 +71,48 @@ Please refer to [NXP Debian Linux SDK Distribution](https://www.nxp.com/nxpdebia
 The detailed user guide is available at [Debian Linux SDK User's Guide](https://www.nxp.com/docs/en/user-guide/UG10155.pdf).
 
 
-## TechNexion platforms
+## TechNexion v26.06 build
 
-imx8mm-edm-g, imx8mm-pico, imx8mp-axon, imx8mp-edm-g, imx93-axon, imx93-edm
+The TechNexion integration is ported from `tn_v25.12_6.12.49_2.2.0_next`
+(`f2ccae1` through `53d55e0`, inclusive) to the v26.06 Kconfig build system.
+Select a TechNexion board inside the build container:
 
-Select a board with `make <machine>_defconfig` inside the build container.
+```sh
+make imx8mp-edm-g_defconfig
+make all
+make wic
+```
+
+Board selection enables `configs/technexion.yml`, the TechNexion kernel configuration,
+and the board services and wireless components. The SDK configuration retains v26.06
+package versions and uses Linux `3cc4c1c7c920e`, U-Boot `4fdf1e1`, and the reference
+OEI revision. TechNexion Linux/U-Boot patches are selected from `patch/technexion/`.
+Use a fresh source/output directory when changing between NXP and TechNexion SDK
+configurations; downloaded and patched component sources are shared between boards.
+
+Outputs are under `build_lsdk2606/images/`: `<machine>-sd-flash.bin`,
+`boot_IMX_arm64_<machine>_lts_<kernel-version>.tar.zst`, and
+`rootfs_lsdk2606_debian_<machine>.tar.zst`. Boot scripts use the v26.06 default
+root partition 2 and preserve an explicit U-Boot `devpart_root` override.
+
+After building the server image, `make container` generates a minimal runtime rootfs
+and merges the compiled applications into it. It uses a separate
+`rootfs_lsdk2606_debian_container_<machine>` directory, so compilation keeps using
+the server sysroot. The `ROOTFS_CONTAINER` menuconfig option adds this packaging
+step to `make all`.
+
+The QCA firmware and VIT model GitLab repositories require access through the build
+container's Git credentials. No access tokens are embedded in the build recipes.
+
+Full cross-compilation and boot tests on hardware are still required to validate
+the resulting BSP and application patches.
+
+The v26.06 patch adaptation omits the old GStreamer `drop_frames` fix because that
+code is absent in the selected source. NNStreamer camera patches are rebased onto
+`062ebd1` while retaining its libcamera backend; the GoPoint model URL uses the
+6.12.49 asset release, and the mwifiex debug patch is rebased without fuzz.
+
+The 125 source commits are replayed individually in their original order, with
+their original commit messages preserved. Empty commits correspond to changes
+already covered by v26.06 or
+obsolete interfaces; they are retained so every source commit has a counterpart.
