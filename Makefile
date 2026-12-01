@@ -70,7 +70,8 @@ ifeq ($(CONFIG_BUILD_VERBOSE),y)
 LOG_LEVEL=0
 endif
 
-export JOBS := $(CONFIG_JOBS)
+# CONFIG_JOBS=0 (or an unset configuration) selects the available CPU count.
+export JOBS := $(if $(filter-out 0,$(strip $(CONFIG_JOBS))),$(strip $(CONFIG_JOBS)),$(shell nproc 2>/dev/null || echo 1))
 export DEBIAN_VERSION DEBIAN_CODENAME
 export DEBIAN_MIRRORS := $(strip $(subst ",,$(CONFIG_DEBIAN_MIRRORS)))
 export SOCFAMILY DESTARCH DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
@@ -83,7 +84,11 @@ export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
 export DESTDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
 export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(if $(filter container,$(DISTROVARIANT)),container_)$(MACHINE)
 export MAKE := make
-export MAKEFLAGS += -j$(JOBS) --no-print-directory
+# Recursive makes inherit the parent's jobserver rather than creating a new one.
+ifeq ($(MAKELEVEL),0)
+export MAKEFLAGS += -j$(JOBS)
+endif
+export MAKEFLAGS += --no-print-directory
 export KERNEL_PATH := $(PKGDIR)/linux/linux
 export KERNEL_OUTPUT_PATH := $(FBOUTDIR)/linux/linux/arm64/$(SOCFAMILY)/output
 export INSTALL_MOD_PATH := $(FBOUTDIR)/linux/kernel/arm64/$(SOCFAMILY)

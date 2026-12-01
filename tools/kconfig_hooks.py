@@ -1,7 +1,6 @@
 import kconfiglib
 import os
 import sys
-import multiprocessing
 
 def check_and_fix_config():
     # Use current directory as project root
@@ -18,18 +17,8 @@ def check_and_fix_config():
 
     needs_rewrite = False
 
-    # Logic 1: Handle JOBS (If 0, set to CPU core count)
-    jobs_sym = kconf.syms.get("JOBS")
-    if jobs_sym:
-        try:
-            val = int(jobs_sym.str_value)
-            if val == 0:
-                cpu_count = multiprocessing.cpu_count()
-                print(f"[*] JOBS is 0, auto-setting to CPU cores: {cpu_count}")
-                jobs_sym.set_value(str(cpu_count))
-                needs_rewrite = True
-        except ValueError:
-            print("Warning: JOBS is not a valid integer, skipping auto-set.")
+    # Keep JOBS=0 as automatic. Makefile resolves it at build time, so hosts
+    # with more CPUs than the manual Kconfig range do not produce invalid values.
 
     # Logic 2: Check LINUX_EXTRA_CONFIG file existence
     # If file is missing, clear the value
