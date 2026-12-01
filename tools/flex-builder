@@ -327,9 +327,11 @@ generate_wic_img() {
 
     if [ $? -eq 0 ]; then
         local wic_image="rootfs_${DISTRIB_VERSION}_debian_${MACHINE}.wic.zst"
-        if [ -f "$FBOUTDIR/images/$wic_image" ]; then
+        local wic_bmap="${wic_image%.zst}.bmap"
+        if [ -s "$FBOUTDIR/images/$wic_image" ] && [ -s "$FBOUTDIR/images/$wic_bmap" ]; then
             fbprint_d "WIC image created: $FBOUTDIR/images/$wic_image"
-            log_mute ls -lh "$FBOUTDIR/images/$wic_image"
+            fbprint_d "Bmap created: $FBOUTDIR/images/$wic_bmap"
+            log_mute ls -lh "$FBOUTDIR/images/$wic_image" "$FBOUTDIR/images/$wic_bmap"
         else
             fbprint_e "WIC image creation failed"
             exit 1

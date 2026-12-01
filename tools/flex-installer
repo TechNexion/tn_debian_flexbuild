@@ -961,6 +961,12 @@ elif [ $instruction = install ]; then
 
     flex_install_distro
 elif [ $instruction = mkwic ]; then
+    for cmd in bmaptool pzstd; do
+        if ! command -v "$cmd" >/dev/null 2>&1; then
+            print_e "Missing $cmd; install bmap-tools and zstd before creating WIC images"
+            exit 1
+        fi
+    done
     # Clean mounted devices
     if mount | grep $mntdir/$devname; then
         sudo umount $mntdir/$devname* 1>/dev/null 2>&1 || true
@@ -997,6 +1003,7 @@ elif [ $instruction = mkwic ]; then
     # Define WIC image filename
     wic_image="rootfs_${distroversion}_debian_${machine}.wic"
     wic_image_zst="${wic_image}.zst"
+    wic_bmap="${wic_image}.bmap"
 
     print_n "Creating ${wic_image} with size ${DEFAULT_SDCARD_IMG_SIZE_MB}MB, waiting"
     # Create WIC image file
@@ -1033,12 +1040,24 @@ elif [ $instruction = mkwic ]; then
     # Display result
     fdisk -l ${wic_image}
 
+    # Map the completed, uncompressed image before compression removes it.
+    print_n "Creating ${wic_bmap}"
+    if ! bmaptool create -o "${wic_bmap}.tmp" "$wic_image"; then
+        rm -f "${wic_bmap}.tmp"
+        print_e "Bmap creation failed; keeping ${wic_image}"
+        exit 1
+    fi
+    mv -f "${wic_bmap}.tmp" "$wic_bmap" || exit 1
+
     # Compress WIC image with zstd
     print_n "Compressing ${wic_image} to ${wic_image_zst}"
-    pzstd -f ${wic_image} -o ${wic_image_zst}
-    rm -f ${wic_image}
+    if ! pzstd -f "$wic_image" -o "$wic_image_zst"; then
+        print_e "WIC compression failed; keeping ${wic_image} and ${wic_bmap}"
+        exit 1
+    fi
+    rm -f "$wic_image"
 
-    print_n "Created ${wic_image_zst} successfully\n"
+    print_n "Created ${wic_image_zst} and ${wic_bmap} successfully\n"
     # ls -lh ${wic_image_zst}
     print_n "Run the following command to burn ${wic_image_zst} to SD card:"
 	echo "$ zstd -d ${wic_image_zst} && sudo dd if=${wic_image} of=/dev/<dev> bs=1M conv=fsync status=progress"
