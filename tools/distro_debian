@@ -8,6 +8,7 @@
 # Enable pipefail to ensure pipeline errors are captured
 
 source "${FBDIR}/include/console.sh"
+source "${FBDIR}/tools/rootfs-cache.sh"
 
 rfs_umount() {
 	for mnt in dev/pts dev sys/kernel/security sys  proc; do
@@ -39,6 +40,30 @@ rfs_mount() {
 		mount --bind /dev/pts "$1/dev/pts"
 	fi
 }
+
+# AppStream refresh can crash under emulation. Suspend its APT configuration
+# only for this update; restore it before installing packages or shipping rootfs.
+rfs_apt_update_without_appstream() (
+    local root=$1 backup='' status
+    local config="$root/etc/apt/apt.conf.d/50appstream"
+    trap '
+        status=$?
+        if [ -n "$backup" ]; then
+            if [ -e "$backup/50appstream" ] || [ -L "$backup/50appstream" ]; then
+                mv -- "$backup/50appstream" "$config" || exit 1
+            fi
+            rmdir -- "$backup" || exit 1
+        fi
+        exit "$status"
+    ' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    if [ -e "$config" ] || [ -L "$config" ]; then
+        backup=$(mktemp -d "$root/etc/apt/.appstream-build.XXXXXX") || exit 1
+        mv -- "$config" "$backup/50appstream" || exit 1
+    fi
+    chroot "$root" apt-get update
+)
 
 build_distro_rfs_debian() {
     . $FBDIR/configs/debian/extra_packages_list
@@ -109,7 +134,11 @@ build_distro_rfs_debian() {
 
         rfs_umount $NEWRFSDIR
 	else
-		/bin/bash $RFSCMD "$NEWRFSDIR" "${PKGS[@]}"
+        if [ -n "${RFS_BASE:-}" ]; then
+            /bin/bash "$RFSCMD" "$NEWRFSDIR" "${PKGS[@]}"
+        else
+            rootfs_cached_bootstrap "$NEWRFSDIR" "$RFSCMD" "${PKGS[@]}"
+        fi
 	fi
 
     if [ "$CONFIG_BOARD_TECHNEXION" = y ] && [ "$RFS_BASE" != y ]; then
@@ -127,7 +156,7 @@ build_distro_rfs_debian() {
             echo "deb [arch=arm64 signed-by=/etc/apt/keyrings/packages.technexion.gpg] https://download.technexion.com/apt/$repo/ stable main"
         done > "$NEWRFSDIR/etc/apt/sources.list.d/vizionsdk.list"
         rfs_mount "$NEWRFSDIR"
-        if ! chroot "$NEWRFSDIR" apt-get update || ! chroot "$NEWRFSDIR" apt-get install -y "${tn_pkgs[@]}"; then
+        if ! rfs_apt_update_without_appstream "$NEWRFSDIR" || ! chroot "$NEWRFSDIR" apt-get install -y "${tn_pkgs[@]}"; then
             rfs_umount "$NEWRFSDIR"
             return 1
         fi

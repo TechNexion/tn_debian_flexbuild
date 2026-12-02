@@ -79,6 +79,7 @@ export ARCH := arm64
 export CROSS_COMPILE := aarch64-linux-gnu-
 export DISTROTYPE := debian
 export DISTROVARIANT ?= server
+export RFS_CACHE ?= 1
 export FBOUTDIR := $(FBDIR)/build_$(DISTRIB_VERSION)
 export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
 export DESTDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
@@ -241,6 +242,7 @@ help:
 	@echo "  make clean-apps          - Clean all application components"
 	@echo "  make clean-boot          - Clean boot partition images"
 	@echo "  make clean-rfs           - Clean root filesystem image"
+	@echo "  make clean-rfs-cache     - Remove shared Debian base cache"
 	@echo "  make clean-config        - Clean .config configuration file"
 	@echo "  make distclean           - Clean everything including source code"
 	@echo ""
@@ -310,6 +312,12 @@ clean-apps:
 clean-boot:
 	@rm -rf "$(FBOUTDIR)/images"/boot_*
 	@rm -f "$(FBOUTDIR)"/boot/*
+
+.PHONY: clean-rfs-cache
+clean-rfs-cache:
+	@mkdir -p "$(FBOUTDIR)/rfs-cache"
+	flock "$(FBOUTDIR)/rfs-cache/.lock" find "$(FBOUTDIR)/rfs-cache" -maxdepth 1 -type f \
+		\( -name '*.tar' -o -name '.partial.*' \) -delete
 
 clean-rfs:
 	@rm -rf "$(RFSDIR)"
