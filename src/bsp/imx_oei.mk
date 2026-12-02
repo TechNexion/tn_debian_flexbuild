@@ -11,11 +11,15 @@
 
 
 
-OEI_PARA := $(if $(filter y,$(CONFIG_SOC_IMX95_EDM)),edm-imx95,$(if $(filter y,$(CONFIG_SOC_IMX95_15X15)),mx95lp4x-15,mx95lp5))
+EDM_IMX95_OEI_BOARD = $(if $(filter y,$(CONFIG_EDM_IMX95_LPDDR4X)),edm-imx95-r,edm-imx95)
+EDM_IMX95_LPDDR_TYPE = $(if $(filter y,$(CONFIG_EDM_IMX95_LPDDR4X)),lpddr4x,lpddr5)
+
+OEI_PARA := $(if $(filter y,$(CONFIG_SOC_IMX95_EDM)),$(EDM_IMX95_OEI_BOARD),$(if $(filter y,$(CONFIG_SOC_IMX95_15X15)),mx95lp4x-15,mx95lp5))
 imx_oei:
 	@$(call download_repo,imx_oei,bsp)
 	$(call patch_apply,imx_oei,bsp)
 	$(call fbprint_b,"imx_oei")
+	[ -d "$(BSPDIR)/imx_oei/boards/$(OEI_PARA)" ] || { echo "Missing OEI board $(OEI_PARA); update the imx_oei source to a revision supporting this board"; exit 1; }
 	export PATH=/usr/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin:$(PATH)
 	$(MAKE) board=$(OEI_PARA) oei=ddr -C $(BSPDIR)/imx_oei $(if $(CONFIG_SOC_IMX95_EDM),really-clean,clean) $(LOG_MUTE)
 	$(MAKE) board=$(OEI_PARA) oei=ddr DEBUG=1 -C $(BSPDIR)/imx_oei \

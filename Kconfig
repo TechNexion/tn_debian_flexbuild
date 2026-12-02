@@ -14,6 +14,20 @@ source "configs/board/Kconfig"
 endchoice
 
 
+choice
+	prompt "TechNexion EDM i.MX95 memory type"
+	depends on SOC_IMX95_EDM
+	default EDM_IMX95_LPDDR5
+
+config EDM_IMX95_LPDDR5
+	bool "LPDDR5 (edm-imx95)"
+
+config EDM_IMX95_LPDDR4X
+	bool "LPDDR4X (edm-imx95-r)"
+
+endchoice
+
+
 # Helper symbols (outside choice block to avoid circular dependency)
 config SOC_IMX8
 	bool
@@ -49,11 +63,11 @@ config SOC_IMX95_15X15
 
 config SOC_IMX95_19X19
 	bool
-	default y if SOC_IMX95_19X19_FRDM_PRO || SOC_IMX95_19X19_EVK || SOC_IMX95_EDM
+	default y if SOC_IMX95_19X19_FRDM_PRO || SOC_IMX95_19X19_EVK
 
 config SOC_IMX95
 	bool
-	default y if SOC_IMX95_15X15 || SOC_IMX95_19X19
+	default y if SOC_IMX95_15X15 || SOC_IMX95_19X19 || SOC_IMX95_EDM
 
 config SOC_LS104
     bool

@@ -129,16 +129,21 @@ define build_soc_recipe
 	cp -f $(UBOOT_OUT_DIR)/spl/u-boot-spl.bin $(UBOOT_OUT_DIR)/u-boot.bin $(IMX95DIR)/
 	$(if $(CONFIG_OPTEE),cp -f $(BL32_BIN) $(IMX95DIR)/tee.bin)
 
-	@# 2. Case Specific Files (M7 and OEI)
+	@# EDM variants share U-Boot/SM/ATF; only OEI and DDR firmware differ.
+	$(if $(CONFIG_SOC_IMX95_EDM), \
+		cp -f $(BSPDIR)/imx_oei/build/$(EDM_IMX95_OEI_BOARD)/ddr/oei-m33-ddr.bin $(IMX95DIR)/; \
+		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES LPDDR_TYPE=$(EDM_IMX95_LPDDR_TYPE) flash_a55 $(LOG_MUTE); \
+	)
+	@# NXP EVK/FRDM package-specific files (M7 and OEI)
 	$(if $(CONFIG_SOC_IMX95_15X15), \
 		cp -f $(BSPDIR)/imx_oei/build/mx95lp4x-15/ddr/oei-m33-ddr.bin $(IMX95DIR)/; \
 		cp -f $(UTILSDIR)/mcore_demo/imx95-m7-demo/imx95-15x15-evk_m7_TCM_power_mode_switch.bin $(IMX95DIR)/m7_image.bin; \
 		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES LPDDR_TYPE=lpddr4x flash_all $(LOG_MUTE); \
 	)
 	$(if $(CONFIG_SOC_IMX95_19X19), \
-		cp -f $(BSPDIR)/imx_oei/build/$(if $(CONFIG_SOC_IMX95_EDM),edm-imx95,mx95lp5)/ddr/oei-m33-ddr.bin $(IMX95DIR)/; \
+		cp -f $(BSPDIR)/imx_oei/build/mx95lp5/ddr/oei-m33-ddr.bin $(IMX95DIR)/; \
 		cp -f $(UTILSDIR)/mcore_demo/imx95-m7-demo/imx95-19x19-evk_m7_TCM_power_mode_switch.bin $(IMX95DIR)/m7_image.bin; \
-		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES LPDDR_TYPE=lpddr5 $(if $(CONFIG_SOC_IMX95_EDM),flash_a55,flash_all) $(LOG_MUTE); \
+		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES LPDDR_TYPE=lpddr5 flash_all $(LOG_MUTE); \
 	)
 	cp -f $(IMX95DIR)/flash.bin $(FBOUTDIR)/images/$(MACHINE)-sd-flash.bin
 endef
