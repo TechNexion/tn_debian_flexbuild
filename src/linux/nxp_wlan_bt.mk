@@ -15,6 +15,7 @@ nxp_wlan_bt: $(KERNEL_IMAGE)
 	export INSTALL_MOD_PATH=$(DESTDIR)
 	cd $(PKGDIR)/linux/nxp_wlan_bt
 	krelease=$$(cat "$(KOUTDIR)/include/config/kernel.release" 2>/dev/null)
+	mkdir -p "$(DESTDIR)/lib/modules/$$krelease/updates"
 	$(MAKE) build KERNELDIR=$(KERNEL_PATH) O=$(KOUTDIR) -C $(PKGDIR)/linux/nxp_wlan_bt \
 		BINDIR=$(DESTDIR)/lib/modules/"$$krelease"/updates $(LOG_MUTE)
 	rm -f $(DESTDIR)/lib/modules/"$$krelease"/updates/README
