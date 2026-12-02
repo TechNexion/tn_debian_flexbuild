@@ -117,6 +117,47 @@ their original commit messages preserved. Empty commits correspond to changes
 already covered by v26.06 or
 obsolete interfaces; they are retained so every source commit has a counterpart.
 
+### Debian base rootfs cache
+
+Normal server and container rootfs builds cache successful mmdebstrap output in
+`build_<version>/rfs-cache/`, before TechNexion package installation, post-configuration,
+or hardware libraries are added. Each machine receives an independent extracted
+copy; apps, kernel modules and final rootfs images remain machine-specific.
+Server/container variants, bootstrap script contents (including suite and architecture),
+package lists, mirror settings, SDK version and Debian archive keyring identify the
+cache. Identical inputs can share a base even across SoCs. SSH host keys are excluded
+from the archive and regenerated on restore; machine IDs are cleared for first boot.
+
+Existing rootfs directories with `etc/buildinfo` are still reused unchanged and are
+never imported into this cache. The first new rootfs must complete mmdebstrap before
+another machine can benefit. Explicit base (`RFS_BASE`) and gradual installations
+currently retain their original uncached path. Downloads and apps are not cached by
+this feature. Switch machines with `make <machine>_defconfig` before `bld all -m
+<machine>` as before; this does not enable concurrent multi-machine builds.
+
+```sh
+# Remove only the current machine's rootfs and images; retain the shared base.
+make clean-rfs
+make rfs
+
+# Refresh Debian packages from the repositories for the current machine.
+make clean-rfs-cache
+make clean-rfs
+make rfs
+
+# Bypass cache reads and writes (an existing completed rootfs still skips creation).
+make rfs RFS_CACHE=0
+# Equivalent when using the wrapper:
+RFS_CACHE=0 bld rfs -m imx95-edm
+```
+
+Repository updates alone do not invalidate an existing archive; use the refresh
+sequence above when newer Debian packages are required. Re-run `make all` before
+`make wic` after recreating a machine rootfs. Cache archives are uncompressed to
+reduce CPU overhead and require additional disk space. Cache creation/restoration
+and explicit cache cleanup share a lock, and failed builds never publish an archive.
+`make distclean` also removes these caches; do not clean during an active build.
+
 ### EDM i.MX95 memory variants
 
 `imx95-edm` selects LPDDR5; `imx95-edm-r` selects LPDDR4X.
