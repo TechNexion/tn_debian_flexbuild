@@ -76,6 +76,7 @@ IMX_MACHINES = [
     "imx93-edm",
     "imx93-pico",
     "imx95-edm",
+    "imx95-edm-r",
 
     "imx8mmevk", "imx8mpevk", "imx8mpfrdm", "imx8qmmek",
     "imx91evk", "imx91frdm", "imx91sfrdm",

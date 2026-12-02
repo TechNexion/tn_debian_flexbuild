@@ -14,18 +14,18 @@ source "configs/board/Kconfig"
 endchoice
 
 
-choice
-	prompt "TechNexion EDM i.MX95 memory type"
-	depends on SOC_IMX95_EDM
-	default EDM_IMX95_LPDDR5
-
 config EDM_IMX95_LPDDR5
-	bool "LPDDR5 (edm-imx95)"
+	bool
+	default y if SOC_IMX95_EDM
 
 config EDM_IMX95_LPDDR4X
-	bool "LPDDR4X (edm-imx95-r)"
+	bool
+	default y if SOC_IMX95_EDM_R
 
-endchoice
+config BOARD_EDM_IMX95
+	bool
+	default y if SOC_IMX95_EDM || SOC_IMX95_EDM_R
+
 
 
 # Helper symbols (outside choice block to avoid circular dependency)
@@ -67,7 +67,7 @@ config SOC_IMX95_19X19
 
 config SOC_IMX95
 	bool
-	default y if SOC_IMX95_15X15 || SOC_IMX95_19X19 || SOC_IMX95_EDM
+	default y if SOC_IMX95_15X15 || SOC_IMX95_19X19 || SOC_IMX95_EDM || SOC_IMX95_EDM_R
 
 config SOC_LS104
     bool
@@ -83,7 +83,7 @@ config PLATFORM_LS
 
 config BOARD_TECHNEXION
 	bool
-	default y if SOC_IMX8MM_EDM_G || SOC_IMX8MM_PICO || SOC_IMX8MP_AXON || SOC_IMX8MP_EDM_G || SOC_IMX91_AXON || SOC_IMX91_EDM || SOC_IMX91_PICO || SOC_IMX93_AXON || SOC_IMX93_EDM || SOC_IMX93_PICO || SOC_IMX95_EDM
+	default y if SOC_IMX8MM_EDM_G || SOC_IMX8MM_PICO || SOC_IMX8MP_AXON || SOC_IMX8MP_EDM_G || SOC_IMX91_AXON || SOC_IMX91_EDM || SOC_IMX91_PICO || SOC_IMX93_AXON || SOC_IMX93_EDM || SOC_IMX93_PICO || SOC_IMX95_EDM || SOC_IMX95_EDM_R
 
 config MACHINE_NAME
     string
@@ -97,6 +97,7 @@ config MACHINE_NAME
     default "imx93-axon" if SOC_IMX93_AXON
     default "imx93-edm" if SOC_IMX93_EDM
     default "imx93-pico" if SOC_IMX93_PICO
+    default "imx95-edm-r" if SOC_IMX95_EDM_R
     default "imx95-edm" if SOC_IMX95_EDM
     default "imx8mpevk" if SOC_IMX8MPEVK
     default "imx8mpfrdm" if SOC_IMX8MPFRDM

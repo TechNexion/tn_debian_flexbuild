@@ -28,7 +28,8 @@ create_composite_firmware() {
         . $FBDIR/configs/board/common/imx_memorylayout.cfg
     fi
 
-    . $FBDIR/configs/board/${MACHINE}.conf
+    source "$FBDIR/tools/board-config.sh"
+    load_board_config "$FBDIR/configs/board/${MACHINE}.conf" || exit 1
 
     if [ -z "${BOOTTYPE}" ] && [ -n "$BOOT_TYPE" ]; then
         BOOTTYPELIST=${BOOT_TYPE}

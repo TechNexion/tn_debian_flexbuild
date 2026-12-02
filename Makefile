@@ -334,9 +334,10 @@ clean-config:
 
 .PHONY: list
 list:
-	@for conf in configs/board/*.conf; do
+	@source "$(FBDIR)/tools/board-config.sh"
+	for conf in configs/board/*.conf; do
 		if [ -f "$$conf" ]; then
-			. "$$conf"
+			load_board_config "$$conf" || exit 1
 			echo "  - $$machine"
 		fi
 	done

@@ -120,3 +120,6 @@ config SOC_IMX93_PICO
 
 config SOC_IMX95_EDM
 	bool "TechNexion imx95-edm"
+
+config SOC_IMX95_EDM_R
+	bool "TechNexion imx95-edm-r (LPDDR4X)"

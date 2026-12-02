@@ -23,7 +23,7 @@ imx93frdm, imx95-15x15-frdm, imx95-15x15-evk, imx95-19x19-frdm-pro, imx95-19x19-
 
 - __TechNexion platform__:
 imx8mm-edm-g, imx8mm-pico, imx8mp-edm-g, imx8mp-axon, imx91-edm, imx91-axon,
-imx91-pico, imx93-edm, imx93-axon, imx93-pico, imx95-edm
+imx91-pico, imx93-edm, imx93-axon, imx93-pico, imx95-edm, imx95-edm-r
 
 - __Layerscape platform__:  
 ls1028ardb, ls1043ardb, ls1046ardb, lx2160ardb
@@ -116,3 +116,14 @@ The 125 source commits are replayed individually in their original order, with
 their original commit messages preserved. Empty commits correspond to changes
 already covered by v26.06 or
 obsolete interfaces; they are retained so every source commit has a counterpart.
+
+### EDM i.MX95 memory variants
+
+`imx95-edm` selects LPDDR5 and OEI board `edm-imx95`; `imx95-edm-r`
+selects LPDDR4X and OEI board `edm-imx95-r`. Both use
+`edm-imx95_defconfig`, the same kernel configuration, DTB and overlays.
+Select the machine with `make imx95-edm-r_defconfig`, then run
+`bld all -m imx95-edm-r` and `bld wic -m imx95-edm-r`.
+The OEI source must contain the selected board. The two machines have separate
+output filenames and rootfs/apps directories; only the pristine Debian base is
+shared automatically when its cache inputs match.

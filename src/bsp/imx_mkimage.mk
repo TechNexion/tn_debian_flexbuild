@@ -130,7 +130,7 @@ define build_soc_recipe
 	$(if $(CONFIG_OPTEE),cp -f $(BL32_BIN) $(IMX95DIR)/tee.bin)
 
 	@# EDM variants share U-Boot/SM/ATF; only OEI and DDR firmware differ.
-	$(if $(CONFIG_SOC_IMX95_EDM), \
+	$(if $(CONFIG_BOARD_EDM_IMX95), \
 		cp -f $(BSPDIR)/imx_oei/build/$(EDM_IMX95_OEI_BOARD)/ddr/oei-m33-ddr.bin $(IMX95DIR)/; \
 		cd $(IMX_MKIMAGE_DIR) && $(MAKE) SOC=iMX95 REV=B0 OEI=YES LPDDR_TYPE=$(EDM_IMX95_LPDDR_TYPE) flash_a55 $(LOG_MUTE); \
 	)
