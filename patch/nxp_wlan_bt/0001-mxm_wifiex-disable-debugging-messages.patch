@@ -6,6 +6,8 @@ Subject: [PATCH] mxm_wifiex: disable debugging messages
 Upstream-Status: Pending
 
 Rebased on lf-6.12.49-2.2.0 without relying on patch fuzz.
+Guard packet monitoring and link statistics references to DEBUG_LEVEL1-only
+symbols so the driver builds with CONFIG_DEBUG=n.
 ---
 diff --git a/Makefile b/Makefile
 --- a/Makefile
@@ -19,6 +21,45 @@ diff --git a/Makefile b/Makefile
  
  # Enable STA mode support
  CONFIG_STA_SUPPORT=y
+diff --git a/mlinux/moal_eth_ioctl.c b/mlinux/moal_eth_ioctl.c
+--- a/mlinux/moal_eth_ioctl.c
++++ b/mlinux/moal_eth_ioctl.c
+@@ -3060,8 +3060,10 @@
+ 			 * to default */
+ 			priv->plinkstats_cfg.enable =
+ 				((data[0] == 1) ? MTRUE : MFALSE);
++#ifdef DEBUG_LEVEL1
+ 			drvdbg &= ~MLSTATS;
+ 			woal_set_drvdbg(priv, drvdbg);
++#endif
+ 			PRINTM(MMSG, "MLSTATS is disabled! \n");
+ 
+ 			if (handle->is_plinkstats_timer_set) {
+@@ -3088,8 +3090,10 @@
+ 			if (user_data_len >= 4)
+ 				priv->plinkstats_cfg.netlink_evt =
+ 					((data[3] == 1) ? MTRUE : MFALSE);
++#ifdef DEBUG_LEVEL1
+ 			drvdbg |= MLSTATS;
+ 			woal_set_drvdbg(priv, drvdbg);
++#endif
+ 			PRINTM(MMSG, "MLSTATS is active! \n");
+ 
+ 			if (priv->plinkstats_cfg.enable == MTRUE) {
+diff --git a/mlinux/moal_main.c b/mlinux/moal_main.c
+--- a/mlinux/moal_main.c
++++ b/mlinux/moal_main.c
+@@ -10049,8 +10049,10 @@
+ 	priv->plinkstats_cfg.filter = PRINT_LINTSTATS_FILTER;
+ 	priv->plinkstats_cfg.interval = PRINT_LINTSTATS_INTERVAL;
+ 	priv->plinkstats_cfg.netlink_evt = MFALSE;
++#ifdef DEBUG_LEVEL1
+ 	if (priv->phandle->params.drvdbg & MBIT(11))
+ 		priv->plinkstats_cfg.enable = MTRUE;
++#endif
+ 
+ 	LEAVE();
+ }
 diff --git a/mlinux/moal_shim.c b/mlinux/moal_shim.c
 --- a/mlinux/moal_shim.c
 +++ b/mlinux/moal_shim.c
@@ -112,7 +153,23 @@ diff --git a/mlinux/moal_shim.c b/mlinux/moal_shim.c
  #endif
  #endif
  #endif
-@@ -5606,6 +5618,7 @@
+@@ -4929,6 +4941,7 @@
+ 		woal_broadcast_event(priv, pmevent->event_buf,
+ 				     pmevent->event_len);
+ 		moal_connection_status_check_pmqos(pmoal);
++#ifdef DEBUG_LEVEL1
+ 		if ((drvdbg & MBIT(11)) &&
+ 		    priv->plinkstats_cfg.enable == MTRUE) {
+ 			handle->is_plinkstats_timer_set = MTRUE;
+@@ -4936,6 +4949,7 @@
+ 				       priv->plinkstats_cfg.interval *
+ 					       MOAL_TIMER_1S);
+ 		}
++#endif
+ 		break;
+ 	case MLAN_EVENT_ID_UAP_FW_BSS_IDLE:
+ 		priv->media_connected = MFALSE;
+@@ -5606,6 +5620,7 @@
  #endif
  #endif
  			}
@@ -120,7 +177,7 @@ diff --git a/mlinux/moal_shim.c b/mlinux/moal_shim.c
  #if defined(STA_CFG80211) || defined(UAP_CFG80211)
  #if CFG80211_VERSION_CODE >= KERNEL_VERSION(3, 14, 0)
  			if (drvdbg & MDAT_D)
-@@ -5615,6 +5628,7 @@
+@@ -5615,6 +5630,7 @@
  					      TX_PKT_FATE_SENT,
  					FRAME_TYPE_80211_MGMT, 0, 0, skb->data,
  					skb->len);
@@ -128,5 +185,28 @@ diff --git a/mlinux/moal_shim.c b/mlinux/moal_shim.c
  #endif
  #endif
  #endif
--- 
-2.47.3
+diff --git a/mlinux/moal_sta_cfg80211.c b/mlinux/moal_sta_cfg80211.c
+--- a/mlinux/moal_sta_cfg80211.c
++++ b/mlinux/moal_sta_cfg80211.c
+@@ -11691,8 +11691,10 @@
+ 		priv->plinkstats_cfg.netlink_evt = MTRUE;
+ 
+ 	/* Update drvdbg bit while plinkstats is enabled */
++#ifdef DEBUG_LEVEL1
+ 	drvdbg |= MLSTATS;
+ 	woal_set_drvdbg(priv, drvdbg);
++#endif
+ }
+ 
+ /**
+@@ -11737,8 +11739,10 @@
+ 		case 0: /* disable */
+ 			priv->plinkstats_cfg.enable = MFALSE;
+ 			/* Update drvdbg bit while plinkstats is disabled */
++#ifdef DEBUG_LEVEL1
+ 			drvdbg &= ~MLSTATS;
+ 			woal_set_drvdbg(priv, drvdbg);
++#endif
+ 			PRINTM(MMSG, "PLINKSTATS is disabled! \n");
+ 			break;
+ 		case 1: /* enable */
