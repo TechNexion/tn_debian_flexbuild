@@ -5,6 +5,9 @@
 
 
 
+# Kernel host tools must use host libraries, not the application sysroot.
+KERNEL_HOST_PKG_CONFIG = env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_PATH -u PKG_CONFIG_LIBDIR pkg-config
+
 dl-kernel dl-linux:
 	@$(call download_repo,linux,linux)
 	$(call patch_apply,linux,linux)
@@ -15,26 +18,26 @@ dl-kernel dl-linux:
 	fi
 	$(call fbprint_n,"Total Config List = $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG)")
 	if [ ! -f $(KOUTDIR)/.config ]; then \
-	    $(MAKE) $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1
+	    $(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1
 	fi
 	$(call FB_OUT,kernel source: $(PKGDIR)/linux/linux)
 
 
 kernel-menuconfig linux-menuconfig:
-	@$(MAKE) dl-kernel
-	$(MAKE) menuconfig -C $(KERNEL_PATH) O=$(KOUTDIR)
+	@$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" dl-kernel
+	$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" menuconfig -C $(KERNEL_PATH) O=$(KOUTDIR)
 	$(call FB_OUT,The kernel configuration is complete. Please run 'make linux' to compile the kernel)
 
 linux $(KERNEL_IMAGE):
-	@$(MAKE) dl-kernel
+	@$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" dl-kernel
 	mkdir -p $(KTGT_DIR)
 	[ ! -e $(FBOUTDIR)/linux/kernel ] && ln -sf linux $(FBOUTDIR)/linux/kernel || true
-	$(MAKE) all -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
-	$(MAKE) zinstall INSTALL_PATH=$(KTGT_DIR) -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" all -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" zinstall INSTALL_PATH=$(KTGT_DIR) -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	cp -f $(KOUTDIR)/arch/arm64/boot/Image* $(KTGT_DIR)
 	\
-	$(MAKE) modules -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
-	$(MAKE) modules_install INSTALL_MOD_PATH=$(DESTDIR) -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" modules -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" modules_install INSTALL_MOD_PATH=$(DESTDIR) -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	krelease=$$(cat "$(KOUTDIR)/include/config/kernel.release" 2>/dev/null)
 	rm -rf $(DESTDIR)/lib/modules/"$$krelease"/build
 	cp -f $(KOUTDIR)/arch/arm64/boot/dts/freescale/$(DTBSTR) $(KTGT_DIR)
@@ -46,7 +49,7 @@ linux $(KERNEL_IMAGE):
 linux-headers $(KHEADER_FILE): $(KERNEL_IMAGE)
 	@$(call download_repo,linux,linux)
 	 mkdir -p $(DESTDIR)/usr
-	 $(MAKE) headers_install INSTALL_HDR_PATH=$(DESTDIR)/usr -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	 $(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" headers_install INSTALL_HDR_PATH=$(DESTDIR)/usr -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	 $(call fbprint_d,"linux-headers")
 
 # ------------------------------
@@ -58,7 +61,7 @@ linux-deb: linux
 	if [ -f $$mkdebian_file ]; then \
 		sed -i '/^ libssl-dev:native,/ s/, libssl-dev.*/,/' $$mkdebian_file; \
 	fi
-	$(MAKE) bindeb-pkg -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	$(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" bindeb-pkg -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	mkdir -p $(FBOUTDIR)/images
 	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(FBOUTDIR)/images/
 	$(call fbprint_d,"linux-deb in: $(FBOUTDIR)/images")
