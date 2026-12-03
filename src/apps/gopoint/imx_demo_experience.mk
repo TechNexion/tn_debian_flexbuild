@@ -17,7 +17,8 @@ imx_demo_experience:
 	 export INSTALL_ROOT=$(DESTDIR)
 	 which qmake6 >/dev/null || { echo "Error: qmake6 not found"; exit 127; }
 	 cd $(GPDIR)/imx_demo_experience
-	 qmake6 -makefile -o Makefile demoexperience.pro -spec linux-aarch64-gnu-g++ $(LOG_MUTE)
+	 qmake6 -makefile -o Makefile demoexperience.pro -spec linux-aarch64-gnu-g++ \
+	     "DEFINES+=TN_GOPOINT_OPENGL_ES" $(LOG_MUTE)
 	 sed -e "s|aarch64-linux-gnu-g++|aarch64-linux-gnu-g++ --sysroot=$(RFSDIR)|g" \
 	     -e "s|/usr/lib/x86_64-linux-gnu|$(RFSDIR)/usr/lib/aarch64-linux-gnu|g" \
 	     -e "s|/usr/include/x86_64-linux-gnu|$(RFSDIR)/usr/include/aarch64-linux-gnu|g" \

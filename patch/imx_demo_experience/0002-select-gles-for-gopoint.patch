@@ -1,0 +1,33 @@
+Subject: [PATCH] gopoint: explicitly select GLES for embedded rendering
+
+Request GLES for Wayland window configs when building GoPoint with Debian Qt.
+Enable this for every platform building GoPoint, not only i.MX95.
+
+diff --git a/main.cpp b/main.cpp
+--- a/main.cpp
++++ b/main.cpp
+@@ -51,6 +51,9 @@
+ ****************************************************************************/
+ 
+ #include <QGuiApplication>
++#ifdef TN_GOPOINT_OPENGL_ES
++#include <QSurfaceFormat>
++#endif
+ #include <QQmlApplicationEngine>
+ #include <QQmlEngine>
+ #include "engine/DemoPage.h"
+@@ -99,6 +102,14 @@
+     }
+     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+ 
++#ifdef TN_GOPOINT_OPENGL_ES
++    // Debian Qt defaults to desktop GL; explicitly request GLES for embedded GPUs.
++    QSurfaceFormat format = QSurfaceFormat::defaultFormat();
++    format.setRenderableType(QSurfaceFormat::OpenGLES);
++    format.setVersion(3, 0);
++    format.setProfile(QSurfaceFormat::NoProfile);
++    QSurfaceFormat::setDefaultFormat(format);
++#endif
+     QGuiApplication app(argc, argv);
+ 
+     qmlRegisterType<DemoPage>("com.nxp.demopage", 1, 0, "DemoQmlModule");
