@@ -163,15 +163,28 @@ pack_distro_rfs() {
     local tarname=${rname}_`date +%Y%m%d%H%M`.tar.zst
 
     fbprint_n "Generating $tarname"
-    cd $RFSDIR && tar -C "$RFSDIR" \
+    local temporary
+    temporary=$(mktemp "$FBOUTDIR/images/.${rname}.XXXXXX.tar.zst") || return 1
+    if ! (
+        set -o pipefail
+        tar -C "$RFSDIR" \
           --anchored \
           --exclude='./proc' --exclude='./proc/*' \
           --exclude='./sys'  --exclude='./sys/*'  \
           --exclude='./dev'  --exclude='./dev/*'  \
           --exclude='./run'  --exclude='./run/*'  \
           -cf - . | \
-          pzstd -q -o "$FBOUTDIR/images/$tarname"
-    cd $FBOUTDIR/images && ln -sf $tarname $FBOUTDIR/images/${rname}.tar.zst && cd $FBDIR
+          pzstd -q -c > "$temporary"
+    ); then
+        rm -f "$temporary"
+        fbprint_e "Rootfs compression failed; previous archive preserved"
+        return 1
+    fi
+    if ! mv -f "$temporary" "$FBOUTDIR/images/$tarname"; then
+        rm -f "$temporary"
+        return 1
+    fi
+    ln -sfn "$tarname" "$FBOUTDIR/images/${rname}.tar.zst" || return 1
     log_mute ls -lh $FBOUTDIR/images/${rname}*
     fbprint_d $FBOUTDIR/images/$tarname
 }
