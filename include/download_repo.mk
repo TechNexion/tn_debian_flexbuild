@@ -73,10 +73,16 @@ define _download_repo_logic
 
 	_PKG_FILE=${FBDIR}/dl/${1}_$${_VER}.tar.gz
 
+	# All downloaded archives and source trees must follow the selected repository.
+	_SOURCE_ID=$$(printf '%s\n' "$${_URL}" "$${_VER}" "$(repo_$(1)_md5)" | sha256sum | cut -d' ' -f1)
 	_NEED_DL=1
 	if [ -s "$${_PKG_FILE}" ] && tar -tzf "$${_PKG_FILE}" >/dev/null 2>&1; then
 		echo "[INFO] Package exists and valid: $(1)_$${_VER} " $(LOG_MUTE)
 		 _NEED_DL=0
+	fi
+
+	if [ "$$(cat "$${_PKG_FILE}.source-id" 2>/dev/null)" != "$${_SOURCE_ID}" ]; then
+		_NEED_DL=1
 	fi
 
 	if [ "$${_NEED_DL}" = "1" ]; then
@@ -91,10 +97,26 @@ define _download_repo_logic
 		fi || exit 1
 	fi
 
+	printf '%s\n' "$${_SOURCE_ID}" > "$${_PKG_FILE}.source-id"
+	_PATCH_PROFILE=default
+	if [ "$(CONFIG_BOARD_TECHNEXION)" = y ] && [ -d "$(FBDIR)/patch/technexion/$(1)" ]; then
+		_PATCH_PROFILE=technexion
+	fi
+	_TREE_ID="$${_SOURCE_ID}:$${_PATCH_PROFILE}"
+	if [ -n "$(filter linux uboot,$(1))" ]; then
+		_TREE_ID="$${_SOURCE_ID}:$(CONFIG_BOARD_TECHNEXION)"
+	fi
+	if [ -d "$(PKGDIR)/$(2)/$(1)" ] && [ "$$(cat "$(PKGDIR)/$(2)/$(1)/.flexbuild-source-id" 2>/dev/null)" != "$${_TREE_ID}" ]; then
+		# Preserve the previous tree, including any local development changes.
+		_BACKUP=$$(mktemp -d "$(PKGDIR)/$(2)/$(1).previous.XXXXXX")
+		mv "$(PKGDIR)/$(2)/$(1)" "$${_BACKUP}/source" || exit 1
+		echo "[INFO] Previous $(1) source saved in $${_BACKUP}/source"
+	fi
 	if [ ! -d "$(PKGDIR)/$(2)/$(1)" ]; then
 		echo "[INFO] Extracting: $(1) "
 		mkdir -p $(PKGDIR)/$(2)
-		tar -xf "$${_PKG_FILE}" -C "$(PKGDIR)/$(2)" || exit 1
+		tar -xf "$${_PKG_FILE}" -C "$(PKGDIR)/$(2)" || { rm -rf "$(PKGDIR)/$(2)/$(1)"; exit 1; }
+		printf '%s\n' "$${_TREE_ID}" > "$(PKGDIR)/$(2)/$(1)/.flexbuild-source-id"
 	fi
 endef
 
@@ -105,7 +127,7 @@ endef
 define download_repo
 	_VER=$(or $(repo_$(1)_ver),$(DEFAULT_REPO_TAG))
 	mkdir -p $(FBDIR)/dl $(FBDIR)/logs
-	flock $(FBDIR)/logs/.$(1)_$${_VER}.tar.gz.flock -c '$(subst ','\'',$(call _download_repo_logic,$(1),$(2),$(3)))'
+	flock $(FBDIR)/logs/.$(1).source.flock -c '$(subst ','\'',$(call _download_repo_logic,$(1),$(2),$(3)))'
 endef
 
 #

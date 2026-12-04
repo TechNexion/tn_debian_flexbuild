@@ -31,9 +31,15 @@ uboot u-boot:
 	$(call fbprint_b,"u-boot for $(MACHINE) $(UBOOT_SECOPT)")
 	[ -n "$(uboot_cfg)" ] || { $(call fbprint_e,"Failed to determine u-boot configuration"); exit 1; }
 	opdir=$(FBOUTDIR)/bsp/u-boot/$(MACHINE)/output/$(uboot_cfg)
+	source_id=$$(cat "$(BSPDIR)/uboot/.flexbuild-source-id")
+	if [ -d "$$opdir" ] && [ "$$(cat "$$opdir/.flexbuild-source-id" 2>/dev/null)" != "$$source_id" ]; then
+	    echo "[INFO] U-Boot source changed; resetting build output for $(MACHINE)"
+	    rm -rf "$$opdir"
+	fi
 	mkdir -p "$$opdir" || exit 1
 	unset PKG_CONFIG_SYSROOT_DIR
 	$(call fbprint_n,"config = $(uboot_cfg)")
 	$(MAKE) -C $(BSPDIR)/uboot O="$$opdir" $(uboot_cfg) $(LOG_MUTE)
 	$(MAKE) -C $(BSPDIR)/uboot O="$$opdir" $(LOG_MUTE)
+	printf '%s\n' "$$source_id" > "$$opdir/.flexbuild-source-id"
 	$(call fbprint_d,"u-boot for $(MACHINE) in $(FBOUTDIR)/bsp/u-boot/$(MACHINE)")

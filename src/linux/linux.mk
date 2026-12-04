@@ -12,6 +12,18 @@ dl-kernel dl-linux:
 	@$(call download_repo,linux,linux)
 	$(call patch_apply,linux,linux)
 	$(call fbprint_b,"linux with $(KERNEL_BRANCH)")
+	# Include source identity and config contents, but preserve menuconfig changes
+	# while these inputs remain unchanged.
+	config_id=$$({ cat "$(KERNEL_PATH)/.flexbuild-source-id"; \
+	    printf '%s\n' "$(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG)"; \
+	    for cfg in $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG); do \
+	        if [ -f "$(FBDIR)/configs/linux/$$cfg" ]; then cat "$(FBDIR)/configs/linux/$$cfg"; \
+	        elif [ -f "$(KERNEL_PATH)/arch/arm64/configs/$$cfg" ]; then cat "$(KERNEL_PATH)/arch/arm64/configs/$$cfg"; fi; \
+	    done; } | sha256sum | cut -d' ' -f1)
+	if [ -d "$(KOUTDIR)" ] && [ "$$(cat "$(KOUTDIR)/.flexbuild-config-id" 2>/dev/null)" != "$$config_id" ]; then
+	    echo "[INFO] Kernel inputs changed; resetting kernel build output"
+	    rm -rf "$(KOUTDIR)"
+	fi
 	mkdir -p $(KOUTDIR)/tmp
 	if [ -f "$(FBDIR)/configs/linux/$(CONFIG_LINUX_EXTRA_CONFIG)" ]; then \
 		cp -f "$(FBDIR)/configs/linux/$(CONFIG_LINUX_EXTRA_CONFIG)" $(KERNEL_PATH)/arch/arm64/configs/
@@ -20,6 +32,7 @@ dl-kernel dl-linux:
 	if [ ! -f $(KOUTDIR)/.config ]; then \
 	    $(MAKE) HOSTPKG_CONFIG="$(KERNEL_HOST_PKG_CONFIG)" $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1
 	fi
+	printf '%s\n' "$$config_id" > "$(KOUTDIR)/.flexbuild-config-id"
 	$(call FB_OUT,kernel source: $(PKGDIR)/linux/linux)
 
 
