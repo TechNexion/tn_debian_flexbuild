@@ -32,7 +32,13 @@ generate_bootpartition_tarball() {
     # Batch copy kernel artifacts using brace expansion
     cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/{Image*,config-$kernelrelease} "$bootpartdir/"
     if [ "$CONFIG_BOARD_TECHNEXION" = y ]; then
-        cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/"${MACHINE}"*.dtb* "$bootpartdir/"
+        # EDM LPDDR4X shares the kernel and device trees with the LPDDR5 board.
+        # Keep MACHINE unchanged for variant-specific boot scripts and output names.
+        local dtb_machine="$MACHINE"
+        case "$MACHINE" in
+            imx95-edm-r) dtb_machine="imx95-edm" ;;
+        esac
+        cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/"${dtb_machine}"*.dtb* "$bootpartdir/"
         cp -f "$FBDIR/src/bsp/splash.bmp" "$bootpartdir/"
     else
         cp -f "$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY"/*.dtb "$bootpartdir/"

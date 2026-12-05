@@ -119,11 +119,14 @@ obsolete interfaces; they are retained so every source commit has a counterpart.
 
 ### EDM i.MX95 memory variants
 
-`imx95-edm` selects LPDDR5 and OEI board `edm-imx95`; `imx95-edm-r`
-selects LPDDR4X and OEI board `edm-imx95-r`. Both use
-`edm-imx95_defconfig`, the same kernel configuration, DTB and overlays.
+`imx95-edm` selects LPDDR5; `imx95-edm-r` selects LPDDR4X.
+Both use OEI board `edm-imx95`, `edm-imx95_defconfig`, the same kernel
+configuration, and the `imx95-edm` DTB and overlays. Boot packaging keeps
+variant-specific output names while copying these shared device trees.
 Select the machine with `make imx95-edm-r_defconfig`, then run
 `bld all -m imx95-edm-r` and `bld wic -m imx95-edm-r`.
-The OEI source must contain the selected board. The two machines have separate
-output filenames and rootfs/apps directories; only the pristine Debian base is
-shared automatically when its cache inputs match.
+The OEI source and DDR training configuration must support the selected memory;
+a successful build does not replace LPDDR4X boot validation. The two machines
+have separate output filenames and rootfs/apps directories; the software
+configuration is shared, and the pristine Debian base is reused automatically
+when its cache inputs match.

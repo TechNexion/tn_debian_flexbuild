@@ -11,7 +11,8 @@
 
 
 
-EDM_IMX95_OEI_BOARD = $(if $(filter y,$(CONFIG_EDM_IMX95_LPDDR4X)),edm-imx95-r,edm-imx95)
+# Both EDM variants use the same OEI board; keep their DDR firmware types distinct.
+EDM_IMX95_OEI_BOARD = edm-imx95
 EDM_IMX95_LPDDR_TYPE = $(if $(filter y,$(CONFIG_EDM_IMX95_LPDDR4X)),lpddr4x,lpddr5)
 
 OEI_PARA := $(if $(filter y,$(CONFIG_BOARD_EDM_IMX95)),$(EDM_IMX95_OEI_BOARD),$(if $(filter y,$(CONFIG_SOC_IMX95_15X15)),mx95lp4x-15,mx95lp5))
