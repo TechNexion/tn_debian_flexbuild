@@ -11,7 +11,7 @@ KERNEL_HOST_PKG_CONFIG = env -u PKG_CONFIG_SYSROOT_DIR -u PKG_CONFIG_PATH -u PKG
 dl-kernel dl-linux:
 	@$(call download_repo,linux,linux)
 	$(call patch_apply,linux,linux)
-	$(call fbprint_b,"linux with $(KERNEL_BRANCH)")
+	$(call fbprint_b,"linux at $(or $(repo_linux_ver),$(DEFAULT_REPO_TAG))")
 	# Include source identity and config contents, but preserve menuconfig changes
 	# while these inputs remain unchanged.
 	config_id=$$({ cat "$(KERNEL_PATH)/.flexbuild-source-id"; \
@@ -57,7 +57,7 @@ linux $(KERNEL_IMAGE):
 	if [ "$(CONFIG_BOARD_TECHNEXION)" = y ]; then
 		cp -f $(KOUTDIR)/arch/arm64/boot/dts/freescale/overlays/*imx*.dtbo $(KTGT_DIR)
 	fi
-	$(call fbprint_d,"linux $(KERNEL_BRANCH) in $(KTGT_DIR)")
+	$(call fbprint_d,"linux at $(or $(repo_linux_ver),$(DEFAULT_REPO_TAG)) in $(KTGT_DIR)")
 
 linux-headers $(KHEADER_FILE): $(KERNEL_IMAGE)
 	@$(call download_repo,linux,linux)

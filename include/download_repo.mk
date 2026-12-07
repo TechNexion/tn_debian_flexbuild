@@ -70,6 +70,7 @@ define _download_repo_logic
 	_VER=$(or $(repo_$(1)_ver),$(DEFAULT_REPO_TAG))
 
 	[ -z "$${_URL}" ] && { echo "$(1) url undefined"; exit 1; }
+	echo "[INFO] Source: $(1) revision: $${_VER}"
 
 	_PKG_FILE=${FBDIR}/dl/${1}_$${_VER}.tar.gz
 
