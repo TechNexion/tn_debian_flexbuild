@@ -11,7 +11,7 @@ repo:
     url:  https://github.com/nxp-imx/imx-atf.git
 
   uboot:
-    commit: 4fdf1e1
+    commit: a1198e591cc
     url: https://github.com/TechNexion/u-boot-tn-imx.git
 
   rcw:
@@ -52,11 +52,11 @@ repo:
     url:  https://github.com/nxp-imx/imx-mkimage.git
 
   imx_sm:
-    tag: lf-6.12.49-2.2.0
-    url:  https://github.com/nxp-imx/imx-sm.git
+    commit: 9803bf6531f88b4e4f274d73ed373a34bbb33846
+    url:  https://github.com/TechNexion/imx-sm.git
 
   imx_oei:
-    commit: 8593c67893ad06160ec22d67e078b6ad12bf5ea1
+    commit: b3f886ae06fa247024b5f226d3bc49a65ffe77b8
     url: https://github.com/TechNexion/imx-oei.git
 
 # i.MX SECO firmware for i.MX 8QuadMax, 8QuadXPlus, and 8DXL reference boards
