@@ -125,7 +125,7 @@ define build_soc_recipe
 	cp -f $(UTILSDIR)/firmware_imx/firmware/ddr/synopsys/*.bin $(IMX95DIR)/
 	cp -f $(BSPDIR)/fw_ele/mx95b0-ahab-container.img $(IMX95DIR)/
 	cp -f $(BSPDIR)/atf/build/imx95/release/bl31.bin $(IMX95DIR)/
-	cp -f $(BSPDIR)/imx_sm/build/mx95evk/m33_image.bin $(IMX95DIR)/
+	cp -f $(BSPDIR)/imx_sm/build/$(IMX_SM_CONFIG)/m33_image.bin $(IMX95DIR)/
 	cp -f $(UBOOT_OUT_DIR)/spl/u-boot-spl.bin $(UBOOT_OUT_DIR)/u-boot.bin $(IMX95DIR)/
 	$(if $(CONFIG_OPTEE),cp -f $(BL32_BIN) $(IMX95DIR)/tee.bin)
 

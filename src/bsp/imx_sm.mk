@@ -11,12 +11,13 @@
 # the SM partitions the SoC into logical machines (LM) which have statically configurable access rights
 # to both hardware and RPC API calls.
 
+IMX_SM_CONFIG := $(if $(or $(filter y,$(CONFIG_BOARD_EDM_IMX95)),$(filter edge-ai-imx95 edge-ai-imx95-r,$(MACHINE))),edm-imx95,mx95evk)
 
 imx_sm:
 	@$(call download_repo,imx_sm,bsp)
 	$(call patch_apply,imx_sm,bsp)
 	$(call fbprint_b,"imx_sm")
 	export PATH=/usr/arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi/bin:$(PATH)
-	$(MAKE) V=1 SM_CROSS_COMPILE=arm-none-eabi- config=mx95evk -C $(BSPDIR)/imx_sm clean $(LOG_MUTE)
-	$(MAKE) V=1 SM_CROSS_COMPILE=arm-none-eabi- config=mx95evk M=2 -C $(BSPDIR)/imx_sm $(LOG_MUTE)
+	$(MAKE) V=1 SM_CROSS_COMPILE=arm-none-eabi- config=$(IMX_SM_CONFIG) -C $(BSPDIR)/imx_sm clean $(LOG_MUTE)
+	$(MAKE) V=1 SM_CROSS_COMPILE=arm-none-eabi- config=$(IMX_SM_CONFIG) M=2 -C $(BSPDIR)/imx_sm $(LOG_MUTE)
 	$(call fbprint_d,"imx_sm")
